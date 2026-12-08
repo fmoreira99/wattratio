@@ -14,10 +14,19 @@ interface Props {
 }
 
 const { calcKey, lang } = Astro.props;
+const isEs = lang === 'es';
 const content = CALCULATORS[lang][calcKey];
 const pageUrl = absUrl(getPagePath(calcKey, lang));
+const ogImagePath = `/images/${content.imageStem}.jpg`;
 
 const relatedKeys = (CALCULATOR_KEYS as CalculatorKey[]).filter((k) => k !== calcKey).slice(0, 3);
+
+const fbShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+const waSharePrefix = isEs
+  ? `${content.title} (${content.impactBadge}) — Calcula tu consumo real gratis en WattRatio:`
+  : `${content.title} (${content.impactBadge}) — Free real-world electricity calculator on WattRatio:`;
+const waShareHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${waSharePrefix} ${pageUrl}`)}`;
+const linkCopiedMsg = isEs ? '¡Enlace copiado!' : 'Link copied!';
 
 const softwareAppSchema = {
   '@context': 'https://schema.org',
@@ -26,6 +35,7 @@ const softwareAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   url: pageUrl,
+  image: absUrl(ogImagePath),
   inLanguage: lang,
   description: content.metaDescription,
   offers: {
@@ -55,22 +65,81 @@ const faqSchema = {
   lang={lang}
   pageKey={calcKey}
   jsonLd={[softwareAppSchema, faqSchema]}
+  ogImage={ogImagePath}
+  ogImageWidth={960}
+  ogImageHeight={540}
+  ogImageAlt={content.imageAlt}
 >
-  <section class="hero-dark hero-compact">
+  <section class="hero-dark hero-calc">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={url(getPagePath('home', lang))}>
-          {lang === 'es' ? 'Inicio' : 'Home'}
+          {isEs ? 'Inicio' : 'Home'}
         </a>
         <span aria-hidden="true">/</span>
         <span>{content.category}</span>
       </nav>
-      <span class="eyebrow">
-        <Icon name={content.icon} size={14} />
-        <span>{content.category}</span>
-      </span>
-      <h1>{content.title}</h1>
-      <p class="hero-lead">{content.heroSummary}</p>
+
+      <div class="calc-hero-grid">
+        <div class="calc-hero-copy">
+          <div class="calc-eyebrow-row">
+            <span class="eyebrow" style="margin-bottom:0;">
+              <Icon name={content.icon} size={14} />
+              <span>{content.category}</span>
+            </span>
+            <span class="calc-impact-pill">
+              <Icon name="zap" size={13} />
+              <span>{content.impactBadge}</span>
+            </span>
+          </div>
+
+          <h1>{content.title}</h1>
+          <p class="hero-lead">{content.heroSummary}</p>
+
+          <nav
+            class="quick-jump-bar"
+            aria-label={isEs ? 'Saltar a sección de la página' : 'Quick jump to page section'}
+          >
+            <a href="#calculator-tool" class="jump-pill is-primary">
+              <Icon name="zap" size={14} />
+              <span>{isEs ? 'Calculadora' : 'Calculator'}</span>
+            </a>
+            <a href="#recommended-gear" class="jump-pill">
+              <Icon name="bag" size={14} />
+              <span>{isEs ? 'Equipamiento Recomendado' : 'Recommended Gear'}</span>
+            </a>
+            <a href="#methodology" class="jump-pill">
+              <Icon name="book" size={14} />
+              <span>{isEs ? 'Fórmulas y Guía' : 'Formulas & Guide'}</span>
+            </a>
+            <a href="#faq" class="jump-pill">
+              <Icon name="help" size={14} />
+              <span>{isEs ? 'FAQ' : 'FAQ'}</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="calc-hero-visual">
+          <div class="calc-visual-frame">
+            <picture>
+              <source srcset={url(`/images/${content.imageStem}.webp`)} type="image/webp" />
+              <img
+                src={url(`/images/${content.imageStem}.jpg`)}
+                alt={content.imageAlt}
+                width="960"
+                height="540"
+                fetchpriority="high"
+                decoding="async"
+                class="calc-visual-img"
+              />
+            </picture>
+            <div class="calc-visual-caption">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>{isEs ? 'Física Real • 7 Tarifas Locales' : 'Verified Physics • 7 Regional Tariffs'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -78,8 +147,60 @@ const faqSchema = {
     <AffiliateDisclosureBanner lang={lang} />
     <AdSlot position="top" lang={lang} />
 
-    <!-- Interactive Calculator -->
-    <slot />
+    <!-- Interactive Calculator + 1-Click Viral Share Bar -->
+    <div id="calculator-tool" class="anchor-target">
+      <slot />
+
+      <aside
+        class="share-tool-bar"
+        aria-label={isEs ? 'Compartir esta calculadora' : 'Share this calculator'}
+        data-share-bar
+      >
+        <div class="share-tool-copy">
+          <span class="share-tool-icon" aria-hidden="true">
+            <Icon name="share" size={18} />
+          </span>
+          <div>
+            <strong>
+              {isEs ? 'Comparte Esta Calculadora' : 'Share This Tool'}
+            </strong>
+            <span>
+              {isEs
+                ? 'Envía esta herramienta gratuita por Facebook o WhatsApp para ayudar a otros a ahorrar en su factura.'
+                : 'Send this free engineering calculator to friends, family, or homeowner groups in 1 click.'}
+            </span>
+          </div>
+        </div>
+
+        <div class="share-tool-actions">
+          <a
+            href={fbShareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-fb"
+            data-share-fb
+          >
+            <Icon name="facebook" size={16} />
+            <span>{isEs ? 'Compartir en Facebook' : 'Share on Facebook'}</span>
+          </a>
+          <a
+            href={waShareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-wa"
+            data-share-wa
+          >
+            <Icon name="whatsapp" size={16} />
+            <span>{isEs ? 'Compartir en WhatsApp' : 'Share on WhatsApp'}</span>
+          </a>
+          <button type="button" class="btn btn-sm btn-secondary" data-share-copy>
+            <Icon name="link" size={15} />
+            <span>{isEs ? 'Copiar Enlace' : 'Copy Link'}</span>
+          </button>
+          <span class="copy-toast" data-share-toast role="status"></span>
+        </div>
+      </aside>
+    </div>
 
     <AdSlot position="mid" lang={lang} />
 
@@ -87,13 +208,13 @@ const faqSchema = {
     <AmazonGearSection calcKey={calcKey} lang={lang} />
 
     <!-- Educational Guide, Formulas & FAQ -->
-    <article class="prose-card">
+    <article id="methodology" class="prose-card anchor-target">
       <h2>{content.guideHeading}</h2>
       {content.guideParagraphs.map((p) => (
         <p>{p}</p>
       ))}
 
-      <h3>{lang === 'es' ? 'Fórmulas Utilizadas por WattRatio' : 'Formulas Used by WattRatio'}</h3>
+      <h3>{isEs ? 'Fórmulas Utilizadas por WattRatio' : 'Formulas Used by WattRatio'}</h3>
       <div class="formula-grid">
         {content.formulas.map((f) => (
           <div class="formula-box">
@@ -111,38 +232,61 @@ const faqSchema = {
         ))}
       </ul>
 
-      <h3>{lang === 'es' ? 'Preguntas Frecuentes (FAQ)' : 'Frequently Asked Questions'}</h3>
-      <div class="faq-list">
-        {content.faqs.map((item, idx) => (
-          <details class="faq-item" open={idx === 0}>
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
+      <div id="faq" class="faq-anchor anchor-target">
+        <h3>{isEs ? 'Preguntas Frecuentes (FAQ)' : 'Frequently Asked Questions'}</h3>
+        <div class="faq-list">
+          {content.faqs.map((item, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </article>
 
     <!-- Related Calculators -->
     <section class="section" aria-labelledby="related-tools-heading">
       <h2 id="related-tools-heading" class="section-heading">
-        {lang === 'es' ? 'Otras Calculadoras de Energía' : 'More WattRatio Energy Calculators'}
+        {isEs ? 'Otras Calculadoras de Energía' : 'More WattRatio Energy Calculators'}
       </h2>
       <div class="tool-grid">
         {relatedKeys.map((rk) => {
           const tool = CALCULATORS[lang][rk];
           return (
-            <a href={url(getPagePath(rk, lang))} class="tool-card">
-              <div class="tool-card-top">
-                <span class="tool-icon">
-                  <Icon name={tool.icon} size={20} />
+            <a href={url(getPagePath(rk, lang))} class="tool-card tool-card--media">
+              <div class="tool-card-media">
+                <picture>
+                  <source srcset={url(`/images/${tool.imageStem}.webp`)} type="image/webp" />
+                  <img
+                    src={url(`/images/${tool.imageStem}.jpg`)}
+                    alt={tool.imageAlt}
+                    width="960"
+                    height="540"
+                    loading="lazy"
+                    decoding="async"
+                    class="tool-card-img"
+                  />
+                </picture>
+                <span class="tool-impact-badge">
+                  <Icon name="zap" size={12} />
+                  <span>{tool.impactBadge}</span>
                 </span>
-                <span class="tool-tag">{tool.category}</span>
               </div>
-              <h3>{tool.title}</h3>
-              <p>{tool.cardBenefit}</p>
-              <span class="tool-card-link">
-                {lang === 'es' ? 'Abrir calculadora →' : 'Open calculator →'}
-              </span>
+              <div class="tool-card-body">
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    <Icon name={tool.icon} size={20} />
+                  </span>
+                  <span class="tool-tag">{tool.category}</span>
+                </div>
+                <h3>{tool.title}</h3>
+                <p>{tool.cardBenefit}</p>
+                <span class="tool-card-link">
+                  <span>{isEs ? 'Abrir Calculadora' : 'Open Calculator'}</span>
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
             </a>
           );
         })}
@@ -151,4 +295,35 @@ const faqSchema = {
 
     <AdSlot position="bottom" lang={lang} />
   </div>
+
+  <script is:inline define:vars={{ waSharePrefix, linkCopiedMsg }}>
+    (function () {
+      const bar = document.querySelector('[data-share-bar]');
+      if (!bar) return;
+
+      const fbLink = bar.querySelector('[data-share-fb]');
+      const waLink = bar.querySelector('[data-share-wa]');
+      const copyBtn = bar.querySelector('[data-share-copy]');
+      const toastEl = bar.querySelector('[data-share-toast]');
+      const liveUrl = window.location.href.split('#')[0];
+
+      if (fbLink) {
+        fbLink.setAttribute(
+          'href',
+          'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(liveUrl)
+        );
+      }
+      if (waLink) {
+        waLink.setAttribute(
+          'href',
+          'https://api.whatsapp.com/send?text=' + encodeURIComponent(waSharePrefix + ' ' + liveUrl)
+        );
+      }
+      if (copyBtn && window.WattRatio) {
+        copyBtn.addEventListener('click', function () {
+          window.WattRatio.copyText(liveUrl, toastEl, linkCopiedMsg);
+        });
+      }
+    })();
+  </script>
 </BaseLayout>

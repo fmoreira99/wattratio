@@ -15,6 +15,9 @@ export interface FormulaItem {
 export interface CalculatorContent {
   key: CalculatorKey;
   icon: string;
+  imageStem: string;
+  imageAlt: string;
+  impactBadge: string;
   category: string;
   shortTitle: string;
   title: string;
@@ -35,6 +38,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     appliance: {
       key: 'appliance',
       icon: 'zap',
+      imageStem: 'tool-appliance',
+      imageAlt: 'Digital plug-in watt meter measuring home appliance electricity consumption',
+      impactBadge: '15× Heating Math',
       category: 'Home Energy',
       shortTitle: 'Appliance Electricity Cost',
       title: 'Appliance Electricity Cost Calculator',
@@ -96,6 +102,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     ac: {
       key: 'ac',
       icon: 'wind',
+      imageStem: 'tool-ac-inverter',
+      imageAlt: 'Modern wall-mounted Inverter air conditioner cooling an energy-efficient room',
+      impactBadge: 'Save up to 38%',
       category: 'Cooling & HVAC',
       shortTitle: 'Air Conditioner Cost',
       title: 'Air Conditioner Electricity Cost Calculator',
@@ -157,6 +166,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     powerStation: {
       key: 'powerStation',
       icon: 'battery',
+      imageStem: 'tool-power-station',
+      imageAlt: 'Portable LiFePO4 power station delivering backup AC and USB-C power during an outage',
+      impactBadge: 'Real Inverter Loss',
       category: 'Backup Power',
       shortTitle: 'Power Station Runtime',
       title: 'Portable Power Station Runtime Calculator',
@@ -218,6 +230,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     solarBattery: {
       key: 'solarBattery',
       icon: 'sun',
+      imageStem: 'tool-solar-battery',
+      imageAlt: 'Off-grid monocrystalline solar panels with a LiFePO4 backup battery bank and MPPT controller',
+      impactBadge: 'LiFePO4 + MPPT Sizing',
       category: 'Off-Grid Solar',
       shortTitle: 'Solar & Battery Sizing',
       title: 'Solar Panel & Backup Battery Sizing Calculator',
@@ -279,6 +294,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     gamingPc: {
       key: 'gamingPc',
       icon: 'cpu',
+      imageStem: 'tool-gaming-pc',
+      imageAlt: 'High-performance gaming PC workstation with dual monitors and Pure Sine Wave UPS backup',
+      impactBadge: '80+ Wall Draw + UPS',
       category: 'PC & Workstation',
       shortTitle: 'Gaming PC Power Cost',
       title: 'Gaming PC & Workstation Power Cost Calculator',
@@ -340,6 +358,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     vampirePower: {
       key: 'vampirePower',
       icon: 'plug',
+      imageStem: 'tool-vampire-power',
+      imageAlt: 'Smart power strip eliminating 24/7 standby vampire electricity waste across home electronics',
+      impactBadge: 'Cut 24/7 Phantom Load',
       category: 'Standby Waste Audit',
       shortTitle: 'Vampire Power Waste',
       title: 'Vampire Power (Standby Electricity) Waste Calculator',
@@ -403,6 +424,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     appliance: {
       key: 'appliance',
       icon: 'zap',
+      imageStem: 'tool-appliance',
+      imageAlt: 'Vatímetro digital midiendo el consumo eléctrico real de un electrodoméstico',
+      impactBadge: '15× Gasto Calefacción',
       category: 'Energía en el Hogar',
       shortTitle: 'Consumo de Electrodomésticos',
       title: 'Calculadora de Consumo Eléctrico de Electrodomésticos',
@@ -464,6 +488,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     ac: {
       key: 'ac',
       icon: 'wind',
+      imageStem: 'tool-ac-inverter',
+      imageAlt: 'Aire acondicionado split Inverter enfriando una habitación eficiente',
+      impactBadge: 'Ahorra hasta 38%',
       category: 'Climatización',
       shortTitle: 'Consumo Aire Acondicionado',
       title: 'Calculadora de Consumo de Aire Acondicionado',
@@ -525,6 +552,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     powerStation: {
       key: 'powerStation',
       icon: 'battery',
+      imageStem: 'tool-power-station',
+      imageAlt: 'Estación de energía portátil LiFePO4 alimentando equipos durante un apagón',
+      impactBadge: 'Pérdida Real Inversor',
       category: 'Respaldo Portátil',
       shortTitle: 'Autonomía Estación Portátil',
       title: 'Calculadora de Autonomía de Estación de Energía Portátil',
@@ -586,6 +616,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     solarBattery: {
       key: 'solarBattery',
       icon: 'sun',
+      imageStem: 'tool-solar-battery',
+      imageAlt: 'Paneles solares monocristalinos con banco de baterías LiFePO4 y controlador MPPT',
+      impactBadge: 'Dimensionado LiFePO4',
       category: 'Solar Off-Grid',
       shortTitle: 'Paneles Solares y Baterías',
       title: 'Calculadora de Paneles Solares y Batería de Respaldo',
@@ -647,6 +680,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     gamingPc: {
       key: 'gamingPc',
       icon: 'cpu',
+      imageStem: 'tool-gaming-pc',
+      imageAlt: 'PC gamer y estación de trabajo con doble monitor y respaldo SAI de onda pura',
+      impactBadge: 'Consumo 80+ y SAI',
       category: 'PC y Oficina',
       shortTitle: 'Consumo PC Gamer y Oficina',
       title: 'Calculadora de Consumo de PC Gamer y Oficina',
@@ -708,6 +744,9 @@ export const CALCULATORS: Record<Lang, Record<CalculatorKey, CalculatorContent>>
     vampirePower: {
       key: 'vampirePower',
       icon: 'plug',
+      imageStem: 'tool-vampire-power',
+      imageAlt: 'Regleta inteligente eliminando el consumo fantasma 24/7 en equipos electrónicos',
+      impactBadge: 'Corta Vampiros 24/7',
       category: 'Consumo Fantasma',
       shortTitle: 'Consumo Fantasma (Standby)',
       title: 'Calculadora de Consumo Fantasma de Electricidad',

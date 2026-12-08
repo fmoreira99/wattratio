@@ -6,6 +6,10 @@ const enUrl = url('/en');
 const esUrl = url('/es');
 const enAbs = absUrl('/en');
 const esAbs = absUrl('/es');
+const ogImage = absUrl('/images/og-cover.png');
+const rootTitle = 'WattRatio — Electricity Cost, AC, Power Station & Solar Calculators (EN / ES)';
+const rootDesc =
+  'Choose your language for WattRatio Energy Lab: real-world electricity cost, air conditioner, portable power station, solar battery, gaming PC, and vampire power calculators in English and Español.';
 ---
 
 <!doctype html>
@@ -13,17 +17,27 @@ const esAbs = absUrl('/es');
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WattRatio — Electricity Cost, AC, Power Station & Solar Calculators (EN / ES)</title>
-    <meta
-      name="description"
-      content="Choose your language for WattRatio Energy Lab: real-world electricity cost, air conditioner, portable power station, solar battery, gaming PC, and vampire power calculators in English and Español."
-    />
+    <title>{rootTitle}</title>
+    <meta name="description" content={rootDesc} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="canonical" href={enAbs} />
     <link rel="alternate" hreflang="en" href={enAbs} />
     <link rel="alternate" hreflang="es" href={esAbs} />
     <link rel="alternate" hreflang="x-default" href={enAbs} />
     <meta name="theme-color" content="#0F172A" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WattRatio" />
+    <meta property="og:title" content={rootTitle} />
+    <meta property="og:description" content={rootDesc} />
+    <meta property="og:url" content={enAbs} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={rootTitle} />
+    <meta name="twitter:description" content={rootDesc} />
+    <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
     <main class="lang-landing">

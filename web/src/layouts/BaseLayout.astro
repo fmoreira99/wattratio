@@ -23,16 +23,39 @@ interface Props {
   lang: Lang;
   pageKey: PageKey;
   jsonLd?: Record<string, unknown>[];
+  ogImage?: string;
+  ogImageWidth?: string | number;
+  ogImageHeight?: string | number;
+  ogImageAlt?: string;
 }
 
-const { title, description, lang, pageKey, jsonLd = [] } = Astro.props;
+const {
+  title,
+  description,
+  lang,
+  pageKey,
+  jsonLd = [],
+  ogImage: ogImageProp,
+  ogImageWidth = 1200,
+  ogImageHeight = 630,
+  ogImageAlt,
+} = Astro.props;
 
 const currentPath = getPagePath(pageKey, lang);
 const alternatePath = getAlternatePath(pageKey, lang);
 const enAbs = absUrl(getPagePath(pageKey, 'en'));
 const esAbs = absUrl(getPagePath(pageKey, 'es'));
 const canonical = absUrl(currentPath);
-const ogImage = absUrl('/og-cover.svg');
+const defaultOgPath = lang === 'es' ? '/images/og-cover-es.png' : '/images/og-cover.png';
+const ogImage = ogImageProp
+  ? ogImageProp.startsWith('http://') || ogImageProp.startsWith('https://')
+    ? ogImageProp
+    : absUrl(ogImageProp)
+  : absUrl(defaultOgPath);
+const ogImageType = ogImage.endsWith('.png') ? 'image/png' : 'image/jpeg';
+const resolvedOgWidth = String(ogImageWidth);
+const resolvedOgHeight = String(ogImageHeight);
+const resolvedOgAlt = ogImageAlt || title;
 
 const calcList = CALCULATOR_KEYS as CalculatorKey[];
 const navItems = calcList.map((key) => ({
@@ -96,6 +119,10 @@ const { provider, adsenseClientId } = monetization.adNetwork;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content={ogImageType} />
+    <meta property="og:image:width" content={resolvedOgWidth} />
+    <meta property="og:image:height" content={resolvedOgHeight} />
+    <meta property="og:image:alt" content={resolvedOgAlt} />
     <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
 
@@ -104,6 +131,7 @@ const { provider, adsenseClientId } = monetization.adNetwork;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={resolvedOgAlt} />
 
     {allSchemas.map((schema) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />

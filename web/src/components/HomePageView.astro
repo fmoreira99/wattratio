@@ -161,31 +161,93 @@ const faqSchema = {
 ---
 
 <BaseLayout title={metaTitle} description={metaDescription} lang={lang} pageKey="home" jsonLd={[faqSchema]}>
-  <section class="hero-dark">
+  <section class="hero-dark hero-home">
     <div class="container">
-      <span class="eyebrow">
-        <Icon name="zap" size={14} />
-        <span>{isEs ? 'WattRatio Energy Lab • Suite Bilingüe' : 'WattRatio Energy Lab • Precision Power Suite'}</span>
-      </span>
-      <h1>
-        {isEs
-          ? 'Calculadoras de Electricidad y Energía con Física Real'
-          : 'Real-World Electricity, Backup Power & Solar Calculators'}
-      </h1>
-      <p class="hero-lead">
-        {isEs
-          ? 'Estima el costo real de tus electrodomésticos, aire acondicionado, PC gamer, consumo fantasma, estaciones portátiles y sistemas solares con pérdidas de inversor, ciclos de compresor y tarifas locales.'
-          : 'Stop guessing with naive "Watts × Hours" math. Calculate honest utility bills, AC summer costs, portable power station runtime, off-grid solar banks, gaming PC draw, and standby waste in seconds.'}
-      </p>
+      <div class="hero-home-grid">
+        <div class="hero-home-copy">
+          <span class="eyebrow">
+            <Icon name="zap" size={14} />
+            <span>{isEs ? 'WattRatio Energy Lab • Suite Bilingüe' : 'WattRatio Energy Lab • Precision Power Suite'}</span>
+          </span>
+          <h1>
+            {isEs
+              ? 'Calculadoras de Electricidad y Energía con Física Real'
+              : 'Real-World Electricity, Backup Power & Solar Calculators'}
+          </h1>
+          <p class="hero-lead">
+            {isEs
+              ? 'Estima el costo real de tus electrodomésticos, aire acondicionado, PC gamer, consumo fantasma, estaciones portátiles y sistemas solares con pérdidas de inversor, ciclos de compresor y tarifas locales.'
+              : 'Stop guessing with naive "Watts × Hours" math. Calculate honest utility bills, AC summer costs, portable power station runtime, off-grid solar banks, gaming PC draw, and standby waste in seconds.'}
+          </p>
 
-      <div class="hero-cta-row">
-        <a href="#calculators" class="btn btn-primary">
-          <span>{isEs ? 'Explorar las 6 Calculadoras' : 'Explore All 6 Calculators'}</span>
-        </a>
-        <a href={url(getPagePath('home', isEs ? 'en' : 'es'))} class="btn btn-outline-light">
-          <Icon name="globe" size={16} />
-          <span>{isEs ? 'Switch to English (EN)' : 'Ver en Español (ES)'}</span>
-        </a>
+          <div class="hero-trust-pills" role="list" aria-label={isEs ? 'Garantías de precisión' : 'Precision guarantees'}>
+            <span class="trust-pill" role="listitem">
+              <Icon name="check" size={14} />
+              <span>{isEs ? 'Física Real 85% AC / 94% DC' : 'Real 85% AC / 94% DC Physics'}</span>
+            </span>
+            <span class="trust-pill" role="listitem">
+              <Icon name="check" size={14} />
+              <span>{isEs ? '7 Tarifas Locales en 1 Clic' : '7 Regional 1-Click Tariffs'}</span>
+            </span>
+            <span class="trust-pill" role="listitem">
+              <Icon name="check" size={14} />
+              <span>{isEs ? '100% Gratis y Sin Registro' : '100% Free & Browser-Only'}</span>
+            </span>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#calculators" class="btn btn-primary">
+              <span>{isEs ? 'Explorar las 6 Calculadoras' : 'Explore All 6 Calculators'}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href={url(getPagePath('home', isEs ? 'en' : 'es'))} class="btn btn-outline-light">
+              <Icon name="globe" size={16} />
+              <span>{isEs ? 'Switch to English (EN)' : 'Ver en Español (ES)'}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-frame">
+            <picture class="hero-picture">
+              <source srcset={url('/images/hero-smart-home.webp')} type="image/webp" />
+              <img
+                src={url('/images/hero-smart-home.jpg')}
+                alt={
+                  isEs
+                    ? 'Hogar moderno eficiente con monitorización de energía solar, respaldo de batería LiFePO4 y electrodomésticos inteligentes'
+                    : 'Modern smart home energy ecosystem with solar panels, LiFePO4 backup battery, Inverter AC, and live watt metering'
+                }
+                width="1280"
+                height="720"
+                fetchpriority="high"
+                decoding="async"
+                class="hero-img"
+              />
+            </picture>
+            <div class="hero-top-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>{isEs ? 'LABORATORIO ENERGÉTICO' : 'LIVE ENERGY LAB'}</span>
+            </div>
+            <div class="hero-floating-badge">
+              <span class="hero-badge-icon" aria-hidden="true">
+                <Icon name="zap" size={16} />
+              </span>
+              <div class="hero-badge-text">
+                <strong>
+                  {isEs
+                    ? 'Ingeniería Eléctrica Residencial Real'
+                    : 'Verified Residential Power Physics'}
+                </strong>
+                <span>
+                  {isEs
+                    ? 'Inversor AC 85% • LiFePO4 90% DoD • Fuentes 80+ • kWh Locales'
+                    : '85% AC Inverter • 90% LiFePO4 DoD • 80+ PSU • Local kWh Tariffs'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="hero-metrics">
@@ -223,18 +285,39 @@ const faqSchema = {
         {calcKeys.map((key) => {
           const tool = CALCULATORS[lang][key];
           return (
-            <a href={url(getPagePath(key, lang))} class="tool-card">
-              <div class="tool-card-top">
-                <span class="tool-icon">
-                  <Icon name={tool.icon} size={22} />
+            <a href={url(getPagePath(key, lang))} class="tool-card tool-card--media">
+              <div class="tool-card-media">
+                <picture>
+                  <source srcset={url(`/images/${tool.imageStem}.webp`)} type="image/webp" />
+                  <img
+                    src={url(`/images/${tool.imageStem}.jpg`)}
+                    alt={tool.imageAlt}
+                    width="960"
+                    height="540"
+                    loading="lazy"
+                    decoding="async"
+                    class="tool-card-img"
+                  />
+                </picture>
+                <span class="tool-impact-badge">
+                  <Icon name="zap" size={12} />
+                  <span>{tool.impactBadge}</span>
                 </span>
-                <span class="tool-tag">{tool.category}</span>
               </div>
-              <h3>{tool.title}</h3>
-              <p>{tool.cardBenefit}</p>
-              <span class="tool-card-link">
-                {isEs ? 'Usar calculadora →' : 'Launch calculator →'}
-              </span>
+              <div class="tool-card-body">
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    <Icon name={tool.icon} size={20} />
+                  </span>
+                  <span class="tool-tag">{tool.category}</span>
+                </div>
+                <h3>{tool.title}</h3>
+                <p>{tool.cardBenefit}</p>
+                <span class="tool-card-link">
+                  <span>{isEs ? 'Abrir Calculadora' : 'Open Calculator'}</span>
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
             </a>
           );
         })}

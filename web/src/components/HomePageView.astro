@@ -1,0 +1,310 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdSlot from './AdSlot.astro';
+import AffiliateDisclosureBanner from './AffiliateDisclosureBanner.astro';
+import Icon from './Icon.astro';
+import { CALCULATORS } from '../data/calculators';
+import type { CalculatorKey } from '../data/gear';
+import { CALCULATOR_KEYS, getPagePath, url, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEs = lang === 'es';
+const calcKeys = CALCULATOR_KEYS as CalculatorKey[];
+
+const metaTitle = isEs
+  ? 'WattRatio — Calculadoras de Consumo Eléctrico, Aire Acondicionado y Energía Solar'
+  : 'WattRatio — Real-World Electricity Cost, AC, Power Station & Solar Calculators';
+
+const metaDescription = isEs
+  ? 'Suite gratuita de 6 calculadoras eléctricas de precisión real: electrodomésticos, aire acondicionado Inverter, estaciones portátiles LiFePO4, paneles solares, PC gamer y consumo fantasma.'
+  : 'Free suite of 6 real-world electricity calculators: appliances, Inverter AC costs, portable power station runtime, solar battery sizing, gaming PC watts & vampire power audits.';
+
+const pillars = isEs
+  ? [
+      {
+        num: '01',
+        title: 'Pérdida Real de Inversores',
+        desc: 'Modelamos 85% de eficiencia AC, 94% en DC/USB y 15W–25W de autoconsumo en vacío para que tus horas de respaldo no fallen en un apagón.',
+      },
+      {
+        num: '02',
+        title: 'Ciclos Reales de Compresor',
+        desc: 'Aires acondicionados y neveras no trabajan al 100% continuo: aplicamos ciclos Inverter vs Estándar y el efecto exacto de subir +2 °C.',
+      },
+      {
+        num: '03',
+        title: 'Consumo Real en Enchufe (80+)',
+        desc: 'Convertimos vatios internos DC de tu PC gamer a consumo AC en pared según certificación 80 Plus Bronze, Gold o Platinum.',
+      },
+      {
+        num: '04',
+        title: 'Tarifas Locales en 1 Clic',
+        desc: 'Compara instantáneamente con España (€0,25), México CFE Básico ($2,10 MXN), México DAC ($6,50 MXN), Colombia ($900 COP), EE. UU. y UK.',
+      },
+    ]
+  : [
+      {
+        num: '01',
+        title: 'Real Inverter Loss & Idle Draw',
+        desc: 'We model 85% AC inverter efficiency, 94% DC/USB efficiency, and 15–25W idle overhead so backup runtime estimates hold up in real blackouts.',
+      },
+      {
+        num: '02',
+        title: 'True Compressor Duty Cycles',
+        desc: 'Air conditioners and fridges cycle power—our AC tool models Standard vs Inverter duty cycles plus +2°C Eco thermostat savings.',
+      },
+      {
+        num: '03',
+        title: '80+ PSU Wall-Draw Conversion',
+        desc: 'We translate internal PC DC wattage into real wall-outlet kWh across 80+ Bronze, Gold, and Platinum power supplies plus UPS VA sizing.',
+      },
+      {
+        num: '04',
+        title: '1-Click Regional Tariffs',
+        desc: 'Switch instantly between US Avg ($0.18), California ($0.32), UK (£0.26), Spain (€0.25), Mexico Basic/DAC, Colombia ($900 COP), or custom rates.',
+      },
+    ];
+
+const guides = isEs
+  ? [
+      {
+        tag: 'Guía de Medición',
+        title: 'Cómo medir vatios reales y factor de potencia en casa',
+        desc: 'Descubre cuándo usar un vatímetro de enchufe vs pinza amperimétrica y calcula el gasto mensual exacto de cualquier electrodoméstico.',
+        key: 'appliance' as CalculatorKey,
+      },
+      {
+        tag: 'Respaldo ante Apagones',
+        title: 'Estaciones LiFePO4 1000Wh–3600Wh: cómo evitar quedarte sin batería',
+        desc: 'Aprende por qué el modo DC/USB alarga hasta un 40% la autonomía y cuánto tarda un panel solar portátil de 200W en recargar.',
+        key: 'powerStation' as CalculatorKey,
+      },
+      {
+        tag: 'Energía Solar Off-Grid',
+        title: 'LiFePO4 vs AGM y 12V vs 24V/48V: guía de dimensionamiento',
+        desc: 'Empareja paneles monocristalinos, baterías de ciclo profundo, regulador MPPT e inversor de onda sinusoidal pura sin cuellos de botella.',
+        key: 'solarBattery' as CalculatorKey,
+      },
+    ]
+  : [
+      {
+        tag: 'Measurement Guide',
+        title: 'How to Measure True Appliance Watts & Power Factor at Home',
+        desc: 'Learn when to use a plug-in watt meter versus a True-RMS clamp meter and turn nameplate Volts & Amps into accurate monthly bills.',
+        key: 'appliance' as CalculatorKey,
+      },
+      {
+        tag: 'Blackout Backup Guide',
+        title: 'Choosing a 1000Wh–3600Wh LiFePO4 Portable Power Station',
+        desc: 'Understand AC inverter overhead, refrigerator startup surges, DC/USB efficiency boosts, and 200W foldable solar recharge speeds.',
+        key: 'powerStation' as CalculatorKey,
+      },
+      {
+        tag: 'Off-Grid Solar Guide',
+        title: 'LiFePO4 vs AGM & 12V/24V/48V Solar Bank Sizing Explained',
+        desc: 'Match solar panels, usable depth-of-discharge battery capacity, MPPT charge controller Amps, and pure sine wave inverters cleanly.',
+        key: 'solarBattery' as CalculatorKey,
+      },
+    ];
+
+const homeFaqs = isEs
+  ? [
+      {
+        q: '¿Las calculadoras de WattRatio son gratuitas y funcionan en el móvil?',
+        a: 'Sí. Las 6 calculadoras son 100% gratuitas, no requieren registro y se ejecutan instantáneamente en móvil, tableta o escritorio directamente en tu navegador.',
+      },
+      {
+        q: '¿Por qué los resultados de WattRatio difieren de calculadoras básicas?',
+        a: 'Las herramientas básicas solo multiplican vatios por horas. WattRatio incluye eficiencia real de inversores (85% AC), autoconsumo (15–25W), ciclos de compresor Inverter vs Estándar, eficiencia de fuentes 80+ y profundidad de descarga LiFePO4 vs AGM.',
+      },
+      {
+        q: '¿Puedo introducir mi propia tarifa eléctrica y moneda?',
+        a: 'Sí. Además de los 7 botones rápidos (EE. UU., California, Reino Unido, España, México Básico, México DAC y Colombia), puedes escribir cualquier precio por kWh y símbolo de moneda.',
+      },
+      {
+        q: '¿Cómo se financia WattRatio?',
+        a: 'Participamos en el Programa de Afiliados de Amazon mediante recomendaciones de categorías de equipamiento útiles y espacios publicitarios discretos, sin costo extra para ti.',
+      },
+    ]
+  : [
+      {
+        q: 'Are WattRatio calculators completely free to use?',
+        a: 'Yes. All 6 calculators are 100% free, require no login or email signup, and run instantaneously on mobile and desktop directly inside your browser.',
+      },
+      {
+        q: 'Why do WattRatio numbers differ from basic "Watts × Hours" calculators?',
+        a: 'Basic tools ignore real-world physics. WattRatio includes 85% AC inverter conversion loss, 15–25W idle draw, Inverter vs Standard AC duty cycles, 80+ PSU wall conversion, and LiFePO4 vs AGM depth of discharge.',
+      },
+      {
+        q: 'Can I enter my own utility rate and local currency?',
+        a: 'Yes. Alongside 7 one-click regional rate presets (US Avg, California, UK, Spain, Mexico Basic, Mexico DAC, and Colombia), every tool accepts any custom rate per kWh and currency symbol.',
+      },
+      {
+        q: 'How does WattRatio stay free without paywalls?',
+        a: 'We participate in the Amazon Associates Program via transparent, category-based gear recommendations and cleanly separated ad slots—at zero extra cost to readers.',
+      },
+    ];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout title={metaTitle} description={metaDescription} lang={lang} pageKey="home" jsonLd={[faqSchema]}>
+  <section class="hero-dark">
+    <div class="container">
+      <span class="eyebrow">
+        <Icon name="zap" size={14} />
+        <span>{isEs ? 'WattRatio Energy Lab • Suite Bilingüe' : 'WattRatio Energy Lab • Precision Power Suite'}</span>
+      </span>
+      <h1>
+        {isEs
+          ? 'Calculadoras de Electricidad y Energía con Física Real'
+          : 'Real-World Electricity, Backup Power & Solar Calculators'}
+      </h1>
+      <p class="hero-lead">
+        {isEs
+          ? 'Estima el costo real de tus electrodomésticos, aire acondicionado, PC gamer, consumo fantasma, estaciones portátiles y sistemas solares con pérdidas de inversor, ciclos de compresor y tarifas locales.'
+          : 'Stop guessing with naive "Watts × Hours" math. Calculate honest utility bills, AC summer costs, portable power station runtime, off-grid solar banks, gaming PC draw, and standby waste in seconds.'}
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="#calculators" class="btn btn-primary">
+          <span>{isEs ? 'Explorar las 6 Calculadoras' : 'Explore All 6 Calculators'}</span>
+        </a>
+        <a href={url(getPagePath('home', isEs ? 'en' : 'es'))} class="btn btn-outline-light">
+          <Icon name="globe" size={16} />
+          <span>{isEs ? 'Switch to English (EN)' : 'Ver en Español (ES)'}</span>
+        </a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>85% AC / 94% DC</strong>
+          <span>{isEs ? 'Pérdida real de inversor y autoconsumo' : 'Real inverter efficiency & idle draw'}</span>
+        </div>
+        <div class="hero-metric">
+          <strong>7 {isEs ? 'Tarifas en 1 Clic' : '1-Click Tariffs'}</strong>
+          <span>US • CA • UK • ES • MX • CO + Custom</span>
+        </div>
+        <div class="hero-metric">
+          <strong>100% {isEs ? 'Privado y Gratis' : 'Free & Client-Side'}</strong>
+          <span>{isEs ? 'Cálculos instantáneos sin registro' : 'Instant live math, zero signups'}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <AffiliateDisclosureBanner lang={lang} />
+
+    <!-- 6 Calculators Grid -->
+    <section id="calculators" class="section" aria-labelledby="calc-grid-heading">
+      <h2 id="calc-grid-heading" class="section-heading">
+        {isEs ? 'Suite Completa de 6 Calculadoras Interactivas' : 'All 6 Interactive Energy Calculators'}
+      </h2>
+      <p class="section-sub">
+        {isEs
+          ? 'Cada herramienta incluye tarifas regionales precargadas, gráficas comparativas, fórmulas transparentes y botón para copiar y compartir tus resultados.'
+          : 'Every tool updates live as you type and includes 1-click regional electricity tariffs, comparison charts, transparent formulas, and instant result sharing.'}
+      </p>
+
+      <div class="tool-grid">
+        {calcKeys.map((key) => {
+          const tool = CALCULATORS[lang][key];
+          return (
+            <a href={url(getPagePath(key, lang))} class="tool-card">
+              <div class="tool-card-top">
+                <span class="tool-icon">
+                  <Icon name={tool.icon} size={22} />
+                </span>
+                <span class="tool-tag">{tool.category}</span>
+              </div>
+              <h3>{tool.title}</h3>
+              <p>{tool.cardBenefit}</p>
+              <span class="tool-card-link">
+                {isEs ? 'Usar calculadora →' : 'Launch calculator →'}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <AdSlot position="mid" lang={lang} />
+
+    <!-- Why WattRatio Math Is Accurate -->
+    <section class="section" aria-labelledby="accuracy-heading">
+      <h2 id="accuracy-heading" class="section-heading">
+        {isEs ? 'Por Qué las Fórmulas de WattRatio Son Más Precisas' : 'Why WattRatio Math Reflects Real-World Bills'}
+      </h2>
+      <p class="section-sub">
+        {isEs
+          ? 'Diseñadas con criterios de ingeniería eléctrica residencial para que tus presupuestos y respaldos ante apagones coincidan con la realidad.'
+          : 'Built around measured residential electrical engineering instead of marketing best-case claims.'}
+      </p>
+
+      <div class="pillars-grid">
+        {pillars.map((p) => (
+          <div class="pillar-card">
+            <span class="pillar-num">{p.num}</span>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Featured Buying & Sizing Guides -->
+    <section class="section" aria-labelledby="guides-heading">
+      <h2 id="guides-heading" class="section-heading">
+        {isEs ? 'Guías Técnicas y Equipamiento Recomendado' : 'Featured Sizing & Buying Guides'}
+      </h2>
+      <p class="section-sub">
+        {isEs
+          ? 'Cada calculadora incluye una guía educativa detallada, fórmulas y categorías de hardware recomendadas sin precios inventados.'
+          : 'Pair real calculations with practical hardware guides inside each tool—always transparent and free of fake pricing.'}
+      </p>
+
+      <div class="tool-grid">
+        {guides.map((g) => (
+          <a href={url(getPagePath(g.key, lang))} class="tool-card">
+            <span class="tool-tag" style="align-self:flex-start;">{g.tag}</span>
+            <h3>{g.title}</h3>
+            <p>{g.desc}</p>
+            <span class="tool-card-link">
+              {isEs ? 'Abrir guía y calculadora →' : 'Read guide & calculate →'}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="prose-card" aria-labelledby="home-faq-heading">
+      <h2 id="home-faq-heading">
+        {isEs ? 'Preguntas Frecuentes sobre WattRatio' : 'Frequently Asked Questions'}
+      </h2>
+      <div class="faq-list">
+        {homeFaqs.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <AdSlot position="bottom" lang={lang} />
+  </div>
+</BaseLayout>

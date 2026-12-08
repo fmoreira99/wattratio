@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LEGAL_PAGES, type LegalKey } from '../data/legal';
+import { getPagePath, url, type Lang } from '../config/site';
+
+interface Props {
+  legalKey: LegalKey;
+  lang: Lang;
+}
+
+const { legalKey, lang } = Astro.props;
+const page = LEGAL_PAGES[lang][legalKey];
+---
+
+<BaseLayout title={page.metaTitle} description={page.metaDescription} lang={lang} pageKey={legalKey}>
+  <section class="hero-dark hero-compact">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url(getPagePath('home', lang))}>{lang === 'es' ? 'Inicio' : 'Home'}</a>
+        <span aria-hidden="true">/</span>
+        <span>{page.title}</span>
+      </nav>
+      <h1>{page.title}</h1>
+      <p class="hero-lead">{page.updated}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <article class="legal-article">
+        <p style="font-size:1.05rem; font-weight:500; color:var(--slate-800); margin-top:0;">
+          {page.intro}
+        </p>
+
+        {page.sections.map((sec) => (
+          <section>
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {sec.bullets && (
+              <ul>
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </article>
+    </div>
+  </section>
+</BaseLayout>

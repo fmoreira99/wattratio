@@ -1,0 +1,20 @@
+---
+import { DISCLOSURES, getPagePath, url, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const disclosureHref = url(getPagePath('affiliate', lang));
+---
+
+<div class="disclosure-bar" role="note">
+  <span>
+    <strong>{lang === 'es' ? 'Aviso de afiliados:' : 'Affiliate Disclosure:'}</strong>{' '}
+    {DISCLOSURES[lang]}
+  </span>
+  <a href={disclosureHref}>
+    {lang === 'es' ? 'Leer divulgación completa' : 'Read full disclosure'}
+  </a>
+</div>

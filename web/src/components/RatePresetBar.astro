@@ -1,0 +1,63 @@
+---
+import { RATE_PRESETS } from '../data/rates';
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+  idPrefix: string;
+}
+
+const { lang, idPrefix } = Astro.props;
+const defaultPreset = lang === 'es' ? RATE_PRESETS[3] : RATE_PRESETS[0]; // Spain €0.25 for ES, US Avg $0.18 for EN
+---
+
+<div class="rate-bar" data-rate-bar={idPrefix}>
+  <span class="rate-bar-label">
+    {lang === 'es' ? '1-Clic Tarifa Eléctrica Regional' : '1-Click Regional Electricity Rate Presets'}
+  </span>
+  <div class="preset-chips" role="group" aria-label={lang === 'es' ? 'Tarifas regionales' : 'Regional rates'}>
+    {RATE_PRESETS.map((p) => (
+      <button
+        type="button"
+        class={`chip${p.id === defaultPreset.id ? ' is-active' : ''}`}
+        data-rate-preset={p.id}
+        data-rate={p.rate}
+        data-symbol={p.symbol}
+        data-decimals={p.decimals}
+        aria-pressed={p.id === defaultPreset.id ? 'true' : 'false'}
+      >
+        {lang === 'es' ? p.labelEs : p.labelEn}
+      </button>
+    ))}
+  </div>
+
+  <div class="field-grid">
+    <div class="field" style="margin-bottom:0;">
+      <label for={`${idPrefix}-rate`}>
+        <span>{lang === 'es' ? 'Tarifa por kWh' : 'Electricity Rate / kWh'}</span>
+      </label>
+      <input
+        id={`${idPrefix}-rate`}
+        type="number"
+        class="input"
+        step="0.01"
+        min="0"
+        value={defaultPreset.rate}
+        data-rate-input
+      />
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for={`${idPrefix}-symbol`}>
+        <span>{lang === 'es' ? 'Símbolo de Moneda' : 'Currency Symbol'}</span>
+      </label>
+      <input
+        id={`${idPrefix}-symbol`}
+        type="text"
+        class="input"
+        maxlength="6"
+        value={defaultPreset.symbol}
+        data-symbol-input
+      />
+    </div>
+  </div>
+</div>

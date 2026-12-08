@@ -1,0 +1,17 @@
+{
+  "name": "wattratio-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WattRatio — Bilingual electricity cost, AC, portable power station, solar battery, gaming PC, and vampire power calculators.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "ping:indexnow": "node scripts/ping-indexnow.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.10"
+  }
+}

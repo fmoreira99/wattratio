@@ -1,0 +1,159 @@
+---
+import { CALCULATOR_GEAR, type CalculatorKey } from '../data/gear';
+import {
+  AMAZON_DOMAINS,
+  buildAmazonSearchUrl,
+  monetization,
+  type AmazonRegion,
+} from '../config/monetization';
+import { DISCLOSURES, type Lang } from '../config/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  calcKey: CalculatorKey;
+  lang: Lang;
+}
+
+const { calcKey, lang } = Astro.props;
+const items = CALCULATOR_GEAR[calcKey];
+const defaultRegion: AmazonRegion = lang === 'es' ? 'es' : 'us';
+const regions: AmazonRegion[] = ['us', 'uk', 'es', 'mx'];
+
+const ctaLabel =
+  lang === 'es' ? 'Ver en Amazon (Enlace de pago)' : 'Check Price on Amazon (Paid Link)';
+const sectionTitle =
+  lang === 'es'
+    ? 'Equipamiento Recomendado para Este Cálculo'
+    : 'Recommended Gear for This Calculation';
+const regionPrompt = lang === 'es' ? 'Tienda Amazon:' : 'Amazon Store:';
+
+const clientConfig = {
+  tags: {
+    us: monetization.amazonTags.us,
+    uk: monetization.amazonTags.uk,
+    es: monetization.amazonTags.es,
+    mx: monetization.amazonTags.mx,
+  },
+  domains: {
+    us: AMAZON_DOMAINS.us.domain,
+    uk: AMAZON_DOMAINS.uk.domain,
+    es: AMAZON_DOMAINS.es.domain,
+    mx: AMAZON_DOMAINS.mx.domain,
+  },
+};
+---
+
+<section class="gear-section" aria-labelledby={`gear-heading-${calcKey}`} data-amazon-gear data-default-region={defaultRegion}>
+  <div class="gear-header">
+    <div>
+      <h2 id={`gear-heading-${calcKey}`}>{sectionTitle}</h2>
+      <p style="margin:0.2rem 0 0; font-size:0.86rem; color:var(--slate-600);">
+        {lang === 'es'
+          ? 'Categorías útiles verificadas para medir, ahorrar o respaldar tu instalación eléctrica.'
+          : 'Evergreen hardware categories that help you measure, cut waste, or back up your setup.'}
+      </p>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <span style="font-size:0.8rem; font-weight:700; color:var(--slate-600);">{regionPrompt}</span>
+      <div class="store-switcher" role="group" aria-label={regionPrompt}>
+        {regions.map((r) => (
+          <button
+            type="button"
+            class={`store-btn${r === defaultRegion ? ' is-active' : ''}`}
+            data-region-btn={r}
+            aria-pressed={r === defaultRegion ? 'true' : 'false'}
+          >
+            {r.toUpperCase()}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="gear-grid">
+    {items.map((item) => {
+      const initialQuery = defaultRegion === 'es' || defaultRegion === 'mx' ? item.queryEs : item.queryEn;
+      const initialHref = buildAmazonSearchUrl(defaultRegion, initialQuery);
+      return (
+        <article class="gear-card">
+          <span class="gear-badge">{lang === 'es' ? item.badgeEs : item.badgeEn}</span>
+          <h3>{lang === 'es' ? item.titleEs : item.titleEn}</h3>
+          <p>{lang === 'es' ? item.descEs : item.descEn}</p>
+          <a
+            href={initialHref}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            class="btn btn-amber btn-sm"
+            data-amazon-link
+            data-query-en={item.queryEn}
+            data-query-es={item.queryEs}
+          >
+            <span>{ctaLabel}</span>
+            <Icon name="external" size={14} />
+          </a>
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="gear-footnote">
+    {DISCLOSURES[lang]}{' '}
+    {lang === 'es'
+      ? 'No mostramos precios fijos porque varían en tiempo real en Amazon.'
+      : 'Prices and availability change frequently—always verify live details directly on Amazon.'}
+  </p>
+</section>
+
+<script is:inline define:vars={{ clientConfig }}>
+  (function () {
+    const STORAGE_KEY = 'wattratio_amz_region';
+    const sections = document.querySelectorAll('[data-amazon-gear]');
+    if (!sections.length) return;
+
+    function buildUrl(region, qEn, qEs) {
+      const domain = clientConfig.domains[region] || 'amazon.com';
+      const tag = clientConfig.tags[region] || '';
+      const q = region === 'es' || region === 'mx' ? qEs : qEn;
+      const params = new URLSearchParams({ k: q });
+      if (tag) params.set('tag', tag);
+      return 'https://www.' + domain + '/s?' + params.toString();
+    }
+
+    function applyRegion(region) {
+      sections.forEach((sec) => {
+        sec.querySelectorAll('[data-region-btn]').forEach((btn) => {
+          const active = btn.getAttribute('data-region-btn') === region;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        sec.querySelectorAll('[data-amazon-link]').forEach((link) => {
+          const qEn = link.getAttribute('data-query-en') || '';
+          const qEs = link.getAttribute('data-query-es') || qEn;
+          link.setAttribute('href', buildUrl(region, qEn, qEs));
+        });
+      });
+    }
+
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {}
+
+    sections.forEach((sec) => {
+      const def = sec.getAttribute('data-default-region') || 'us';
+      const initial = saved && clientConfig.domains[saved] ? saved : def;
+      applyRegion(initial);
+
+      sec.querySelectorAll('[data-region-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const r = btn.getAttribute('data-region-btn');
+          if (!r) return;
+          try {
+            localStorage.setItem(STORAGE_KEY, r);
+          } catch {}
+          applyRegion(r);
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { absUrl, url } from '../config/site';
+
+const enUrl = url('/en');
+const esUrl = url('/es');
+const enAbs = absUrl('/en');
+const esAbs = absUrl('/es');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WattRatio — Electricity Cost, AC, Power Station & Solar Calculators (EN / ES)</title>
+    <meta
+      name="description"
+      content="Choose your language for WattRatio Energy Lab: real-world electricity cost, air conditioner, portable power station, solar battery, gaming PC, and vampire power calculators in English and Español."
+    />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="canonical" href={enAbs} />
+    <link rel="alternate" hreflang="en" href={enAbs} />
+    <link rel="alternate" hreflang="es" href={esAbs} />
+    <link rel="alternate" hreflang="x-default" href={enAbs} />
+    <meta name="theme-color" content="#0F172A" />
+  </head>
+  <body>
+    <main class="lang-landing">
+      <div class="lang-landing-card">
+        <div style="display:inline-flex; align-items:center; gap:0.65rem; margin-bottom:1rem;">
+          <span class="brand-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#10B981" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+          </span>
+          <span style="font-size:1.5rem; font-weight:800; letter-spacing:-0.02em;">WattRatio</span>
+          <span class="brand-badge">Energy Lab</span>
+        </div>
+
+        <h1 style="margin:0 0 0.65rem; font-size:clamp(1.6rem, 3.2vw, 2.2rem); letter-spacing:-0.02em;">
+          Choose Your Language / Elige tu Idioma
+        </h1>
+        <p style="margin:0; color:var(--slate-300); font-size:0.98rem;">
+          Real-world electricity cost, AC, portable power station, solar battery, gaming PC &amp; standby power calculators.
+        </p>
+
+        <div class="lang-choice-grid">
+          <a href={enUrl} class="lang-choice" hreflang="en">
+            <strong>English (EN) →</strong>
+            <span>US, California, UK &amp; International kWh calculators with Amazon US/UK gear guides.</span>
+          </a>
+          <a href={esUrl} class="lang-choice" hreflang="es">
+            <strong>Español (ES) →</strong>
+            <span>Calculadoras con tarifas de España, México (CFE/DAC) y Colombia + guías Amazon ES/MX.</span>
+          </a>
+        </div>
+
+        <p style="margin:1.5rem 0 0; font-size:0.82rem; color:var(--slate-400);">
+          <a href={enUrl} style="color:var(--emerald-400); text-decoration:underline;">Continue in English</a>
+          {' • '}
+          <a href={esUrl} style="color:var(--emerald-400); text-decoration:underline;">Continuar en Español</a>
+        </p>
+      </div>
+    </main>
+
+    <script is:inline define:vars={{ enUrl, esUrl }}>
+      (function () {
+        // Gentle automatic redirect only on initial root visit unless ?choose=1
+        try {
+          if (window.location.search.indexOf('choose=1') !== -1) return;
+          const navLang = (navigator.language || 'en').toLowerCase();
+          const target = navLang.startsWith('es') ? esUrl : enUrl;
+          window.setTimeout(function () {
+            window.location.replace(target);
+          }, 1200);
+        } catch {}
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "amazonTags": {
+    "configured": false,
+    "us": "wattratio-20",
+    "uk": "wattratio-21",
+    "es": "wattratio-21",
+    "mx": "wattratio-20"
+  },
+  "adNetwork": {
+    "provider": "none",
+    "adsterraBannerScript": "",
+    "adsenseClientId": "",
+    "slotIds": {
+      "top": "",
+      "mid": "",
+      "bottom": ""
+    }
+  },
+  "siteMeta": {
+    "ga4Id": "",
+    "gscVerification": "",
+    "bingVerification": "",
+    "indexNowKey": ""
+  }
+}

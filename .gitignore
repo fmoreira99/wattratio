@@ -1,0 +1,26 @@
+# Dependencies & build outputs
+node_modules/
+web/dist/
+web/.astro/
+web/.env
+web/.env.*
+
+# Python & video artifacts (kept locally, not committed to Git)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+video-factory/.env
+video-factory/output/
+video-factory/tmp/
+*.mp4
+*.mov
+*.mkv
+*.mp3
+*.wav
+*.ass
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/

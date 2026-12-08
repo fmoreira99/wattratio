@@ -1,0 +1,39 @@
+---
+import { isAdSlotActive, monetization, type AdPosition } from '../config/monetization';
+import type { Lang } from '../config/site';
+
+interface Props {
+  position: AdPosition;
+  lang: Lang;
+}
+
+const { position, lang } = Astro.props;
+const active = isAdSlotActive(position);
+const { provider, adsenseClientId, adsterraBannerScript, slotIds } = monetization.adNetwork;
+const slotId = slotIds[position];
+const label = lang === 'es' ? 'Publicidad' : 'Advertisement';
+---
+
+{active && (
+  <aside class="ad-slot-wrapper" aria-label={label} data-ad-position={position}>
+    <span class="ad-slot-label">{label}</span>
+    {provider === 'adsense' && (
+      <>
+        <ins
+          class="adsbygoogle"
+          style="display:block"
+          data-ad-client={adsenseClientId}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        ></ins>
+        <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </>
+    )}
+    {provider === 'adsterra' && (
+      <div class="adsterra-container" data-adsterra-slot={slotId || position}>
+        {adsterraBannerScript && <script is:inline async src={adsterraBannerScript}></script>}
+      </div>
+    )}
+  </aside>
+)}

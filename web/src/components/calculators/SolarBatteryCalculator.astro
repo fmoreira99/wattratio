@@ -1,0 +1,377 @@
+---
+import RatePresetBar from '../RatePresetBar.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEs = lang === 'es';
+
+const loadPresets = [
+  { wh: 1200, peak: 800, labelEn: 'Van / Camper (1,200 Wh)', labelEs: 'Camper (1.200 Wh)' },
+  { wh: 2500, peak: 1500, labelEn: 'Home Office (2,500 Wh)', labelEs: 'Oficina Casa (2.500 Wh)' },
+  { wh: 4000, peak: 2000, labelEn: 'Fridge + Essentials (4,000 Wh)', labelEs: 'Nevera + Básicos (4.000 Wh)' },
+  { wh: 8000, peak: 3500, labelEn: 'Off-Grid Cabin (8,000 Wh)', labelEs: 'Cabaña Aislada (8.000 Wh)' },
+];
+
+const pshPresets = [
+  { psh: 3.0, labelEn: 'Cloudy / Winter (3.0h)', labelEs: 'Nublado / Invierno (3,0h)' },
+  { psh: 4.5, labelEn: 'Average (4.5h)', labelEs: 'Promedio (4,5h)' },
+  { psh: 5.5, labelEn: 'Sunny (5.5h)', labelEs: 'Soleado (5,5h)' },
+  { psh: 6.5, labelEn: 'Desert / Peak (6.5h)', labelEs: 'Desierto / Muy Alto (6,5h)' },
+];
+
+const copyStrings = {
+  copied: isEs ? '¡Resumen copiado!' : 'Summary copied!',
+  title: isEs ? 'WattRatio — Dimensionamiento Solar y Baterías' : 'WattRatio — Solar & Battery Bank Sizing',
+};
+---
+
+<section class="calc-workspace" data-solar-calc>
+  <div class="calc-panel">
+    <h2 class="panel-title">
+      <span>{isEs ? '1. Consumo Diario y Parámetros Solares' : '1. Daily Load & Solar Parameters'}</span>
+    </h2>
+
+    <div class="field">
+      <label>{isEs ? 'Presets de consumo diario' : 'Quick Daily Load Presets'}</label>
+      <div class="preset-chips">
+        {loadPresets.map((p) => (
+          <button
+            type="button"
+            class={`chip${p.wh === 2500 ? ' is-active' : ''}`}
+            data-sol-load={p.wh}
+            data-sol-peak={p.peak}
+          >
+            {isEs ? p.labelEs : p.labelEn}
+          </button>
+        ))}
+      </div>
+      <div class="field-grid">
+        <div class="field" style="margin-bottom:0;">
+          <label for="sol-wh">{isEs ? 'Consumo diario total (Wh/día)' : 'Daily Energy Load (Wh/day)'}</label>
+          <input id="sol-wh" type="number" class="input" min="100" max="50000" step="50" value="2500" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="sol-peak">{isEs ? 'Pico máximo simultáneo AC (W)' : 'Peak Simultaneous AC Load (W)'}</label>
+          <input id="sol-peak" type="number" class="input" min="100" max="15000" step="50" value="1500" />
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="sol-psh">
+        <span>{isEs ? 'Horas Solares Pico (HSP / día)' : 'Peak Sun Hours (PSH / day)'}</span>
+        <strong data-sol-psh-val>4.5 h</strong>
+      </label>
+      <div class="preset-chips">
+        {pshPresets.map((p) => (
+          <button type="button" class={`chip${p.psh === 4.5 ? ' is-active' : ''}`} data-sol-psh-btn={p.psh}>
+            {isEs ? p.labelEs : p.labelEn}
+          </button>
+        ))}
+      </div>
+      <input id="sol-psh" type="range" class="range" min="2" max="7.5" step="0.5" value="4.5" />
+    </div>
+
+    <div class="field-grid" style="margin-bottom:0.95rem;">
+      <div class="field" style="margin-bottom:0;">
+        <label>{isEs ? 'Días de autonomía (sin sol)' : 'Days of Autonomy'}</label>
+        <div class="segmented" role="group">
+          <button type="button" data-sol-days="1" aria-pressed="false">{isEs ? '1 día' : '1 day'}</button>
+          <button type="button" class="is-active" data-sol-days="2" aria-pressed="true">{isEs ? '2 días' : '2 days'}</button>
+          <button type="button" data-sol-days="3" aria-pressed="false">{isEs ? '3 días' : '3 days'}</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>{isEs ? 'Química del banco' : 'Battery Chemistry'}</label>
+        <div class="segmented" role="group">
+          <button type="button" class="is-active" data-sol-chem="lifepo4" aria-pressed="true">LiFePO4 (80%)</button>
+          <button type="button" data-sol-chem="agm" aria-pressed="false">AGM (50%)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-grid" style="margin-bottom:0.95rem;">
+      <div class="field" style="margin-bottom:0;">
+        <label>{isEs ? 'Voltaje del sistema' : 'System Voltage'}</label>
+        <div class="segmented" role="group">
+          <button type="button" data-sol-v="12" aria-pressed="false">12V</button>
+          <button type="button" class="is-active" data-sol-v="24" aria-pressed="true">24V</button>
+          <button type="button" data-sol-v="48" aria-pressed="false">48V</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label for="sol-panel-w">{isEs ? 'Potencia por panel solar' : 'Individual Panel Wattage'}</label>
+        <select id="sol-panel-w" class="select">
+          <option value="200">200 W</option>
+          <option value="300">300 W</option>
+          <option value="400" selected>400 W</option>
+          <option value="550">550 W</option>
+        </select>
+      </div>
+    </div>
+
+    <RatePresetBar lang={lang} idPrefix="sol" />
+  </div>
+
+  <div class="calc-results-panel" aria-live="polite">
+    <h2 class="panel-title">
+      <span>{isEs ? '2. Especificaciones del Sistema' : '2. Engineered System Specs'}</span>
+      <span class="tool-tag" data-sol-sys-tag>24V LiFePO4</span>
+    </h2>
+
+    <div class="kpi-hero">
+      <div class="kpi-hero-label">{isEs ? 'Arreglo Solar Mínimo Requerido' : 'Required Solar Panel Array'}</div>
+      <div class="kpi-hero-value" data-sol-array-w>712 W</div>
+      <div class="kpi-hero-sub" data-sol-panels>2 × 400W panels (800W installed)</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box is-highlight">
+        <span class="kpi-label">{isEs ? 'Banco de Baterías Mín.' : 'Min Battery Bank'}</span>
+        <span class="kpi-val" data-sol-bank-wh>7,102 Wh</span>
+        <span class="kpi-sub" data-sol-bank-ah>296 Ah @ 24V</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-label">{isEs ? 'Controlador MPPT Mín.' : 'Min MPPT Controller'}</span>
+        <span class="kpi-val" data-sol-mppt>40 A</span>
+        <span class="kpi-sub" data-sol-mppt-raw>37.1A calc (×1.25 margin)</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-label">{isEs ? 'Inversor Onda Pura' : 'Pure Sine Inverter'}</span>
+        <span class="kpi-val" data-sol-inv>2,000 W</span>
+        <span class="kpi-sub" data-sol-inv-sub>Min 1,875W cont / 4,000W surge</span>
+      </div>
+      <div class="kpi-box is-amber">
+        <span class="kpi-label">{isEs ? 'Ahorro Anual vs Red' : 'Annual Grid Value Offset'}</span>
+        <span class="kpi-val" data-sol-savings>$164.25 / yr</span>
+        <span class="kpi-sub" data-sol-kwh-yr>913 kWh / yr harvested</span>
+      </div>
+    </div>
+
+    <div class="callout callout-amber" data-sol-volt-warn style="display:none;"></div>
+
+    <div class="bars-card">
+      <h3 class="bars-title">
+        {isEs ? 'Comparativa Banco de Baterías: LiFePO4 vs AGM (Wh Nominales)' : 'Battery Bank Size: LiFePO4 vs AGM (Nominal Wh)'}
+      </h3>
+      <div data-sol-bars></div>
+    </div>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary btn-sm" data-copy-btn>
+        <Icon name="copy" size={15} />
+        <span>{isEs ? 'Copiar / Compartir Resultado' : 'Copy / Share Result'}</span>
+      </button>
+      <span class="copy-toast" data-copy-toast role="status"></span>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ copyStrings, isEs }}>
+  (function () {
+    const root = document.querySelector('[data-solar-calc]');
+    if (!root || !window.WattRatio) return;
+    const WR = window.WattRatio;
+
+    let daysAutonomy = 2;
+    let chem = 'lifepo4';
+    let sysVolts = 24;
+    let lastSummary = '';
+
+    const whInput = root.querySelector('#sol-wh');
+    const peakInput = root.querySelector('#sol-peak');
+    const pshRange = root.querySelector('#sol-psh');
+    const panelSelect = root.querySelector('#sol-panel-w');
+
+    const loadBtns = root.querySelectorAll('[data-sol-load]');
+    const pshBtns = root.querySelectorAll('[data-sol-psh-btn]');
+    const dayBtns = root.querySelectorAll('[data-sol-days]');
+    const chemBtns = root.querySelectorAll('[data-sol-chem]');
+    const voltBtns = root.querySelectorAll('[data-sol-v]');
+
+    const pshValEl = root.querySelector('[data-sol-psh-val]');
+    const sysTag = root.querySelector('[data-sol-sys-tag]');
+    const outArrayW = root.querySelector('[data-sol-array-w]');
+    const outPanels = root.querySelector('[data-sol-panels]');
+    const outBankWh = root.querySelector('[data-sol-bank-wh]');
+    const outBankAh = root.querySelector('[data-sol-bank-ah]');
+    const outMppt = root.querySelector('[data-sol-mppt]');
+    const outMpptRaw = root.querySelector('[data-sol-mppt-raw]');
+    const outInv = root.querySelector('[data-sol-inv]');
+    const outInvSub = root.querySelector('[data-sol-inv-sub]');
+    const outSavings = root.querySelector('[data-sol-savings]');
+    const outKwhYr = root.querySelector('[data-sol-kwh-yr]');
+    const voltWarn = root.querySelector('[data-sol-volt-warn]');
+    const barsEl = root.querySelector('[data-sol-bars]');
+    const copyBtn = root.querySelector('[data-copy-btn]');
+    const copyToast = root.querySelector('[data-copy-toast]');
+
+    const rateCtrl = WR.bindRateBar('sol', update);
+
+    function nextCommercial(val, list) {
+      return list.find((x) => x >= val) || Math.ceil(val / 20) * 20;
+    }
+
+    function update() {
+      const { rate, symbol } = rateCtrl.getState();
+      const dailyWh = Math.max(100, parseFloat(whInput.value) || 2500);
+      const peakW = Math.max(100, parseFloat(peakInput.value) || 1500);
+      const psh = Math.max(1, parseFloat(pshRange.value) || 4.5);
+      const panelW = parseInt(panelSelect.value, 10) || 400;
+
+      // Solar array with 0.78 system efficiency
+      const reqSolarW = (dailyWh / 0.78) / psh;
+      const panelCount = Math.max(1, Math.ceil(reqSolarW / panelW));
+      const installedSolarW = panelCount * panelW;
+
+      // Battery bank: DoD 0.80 LiFePO4, 0.50 AGM; 0.88 inverter efficiency
+      const dod = chem === 'lifepo4' ? 0.8 : 0.5;
+      const bankWh = (dailyWh * daysAutonomy) / (dod * 0.88);
+      const bankAh = bankWh / sysVolts;
+
+      const lfpWh = (dailyWh * daysAutonomy) / (0.8 * 0.88);
+      const agmWh = (dailyWh * daysAutonomy) / (0.5 * 0.88);
+
+      // MPPT sizing with 1.25x safety margin on installed array
+      const rawMpptA = (installedSolarW / sysVolts) * 1.25;
+      const recMpptA = nextCommercial(rawMpptA, [20, 30, 40, 50, 60, 80, 100, 120, 150, 200]);
+
+      // Pure sine wave inverter with 25% continuous headroom
+      const minInvW = peakW * 1.25;
+      const recInvW = nextCommercial(minInvW, [500, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000, 10000]);
+
+      const annualKwh = (dailyWh * 365) / 1000;
+      const annualOffset = annualKwh * rate;
+
+      pshValEl.textContent = WR.fmtNum(psh, 1) + ' h';
+      sysTag.textContent = sysVolts + 'V ' + (chem === 'lifepo4' ? 'LiFePO4' : 'AGM');
+
+      outArrayW.textContent = WR.fmtNum(reqSolarW, 0) + ' W';
+      outPanels.textContent =
+        panelCount + ' × ' + panelW + 'W ' +
+        (isEs ? 'paneles (' : 'panels (') + WR.fmtNum(installedSolarW, 0) + (isEs ? 'W instalados)' : 'W installed)');
+
+      outBankWh.textContent = WR.fmtNum(bankWh, 0) + ' Wh';
+      outBankAh.textContent = WR.fmtNum(bankAh, 0) + ' Ah @ ' + sysVolts + 'V (' + daysAutonomy + (isEs ? 'd)' : 'd)');
+
+      outMppt.textContent = recMpptA + ' A MPPT';
+      outMpptRaw.textContent = WR.fmtNum(rawMpptA, 1) + (isEs ? 'A mín. (margen ×1,25)' : 'A min (×1.25 margin)');
+
+      outInv.textContent = WR.fmtNum(recInvW, 0) + ' W';
+      outInvSub.textContent =
+        (isEs ? 'Mín. ' : 'Min ') + WR.fmtNum(minInvW, 0) + 'W cont / ' + WR.fmtNum(recInvW * 2, 0) + (isEs ? 'W pico' : 'W surge');
+
+      outSavings.textContent = WR.fmtMoney(annualOffset, symbol, rate) + (isEs ? ' / año' : ' / yr');
+      outKwhYr.textContent = WR.fmtNum(annualKwh, 0) + (isEs ? ' kWh / año cubiertos' : ' kWh / yr offset');
+
+      if ((sysVolts === 12 && (installedSolarW > 1200 || recInvW > 2000)) || (sysVolts === 24 && recInvW > 4000)) {
+        const nextV = sysVolts === 12 ? 24 : 48;
+        voltWarn.style.display = 'block';
+        voltWarn.innerHTML = isEs
+          ? '<strong>Consejo de Voltaje:</strong> Con ' + WR.fmtNum(installedSolarW, 0) + 'W solares y un inversor de ' + WR.fmtNum(recInvW, 0) + 'W en ' + sysVolts + 'V circulará mucha corriente (' + WR.fmtNum(rawMpptA, 0) + 'A). Subir a <strong>' + nextV + 'V</strong> reduce el grosor del cable y el costo del controlador MPPT a la mitad.'
+          : '<strong>System Voltage Tip:</strong> Running ' + WR.fmtNum(installedSolarW, 0) + 'W solar and a ' + WR.fmtNum(recInvW, 0) + 'W inverter at ' + sysVolts + 'V creates high DC current (' + WR.fmtNum(rawMpptA, 0) + 'A). Stepping up to <strong>' + nextV + 'V</strong> halves copper wire size and MPPT amps.';
+      } else {
+        voltWarn.style.display = 'none';
+      }
+
+      const bars = [
+        { label: 'LiFePO4 (80% DoD) — ' + WR.fmtNum(lfpWh / sysVolts, 0) + ' Ah @ ' + sysVolts + 'V', wh: lfpWh, cls: '' },
+        { label: 'AGM (50% DoD) — ' + WR.fmtNum(agmWh / sysVolts, 0) + ' Ah @ ' + sysVolts + 'V', wh: agmWh, cls: 'is-amber' },
+      ];
+      const maxWh = Math.max(1, agmWh);
+      barsEl.innerHTML = bars
+        .map((b) => {
+          const pct = Math.max(8, Math.min(100, (b.wh / maxWh) * 100));
+          return (
+            '<div class="bar-row">' +
+            '<div class="bar-head"><span>' + b.label + '</span><span>' + WR.fmtNum(b.wh, 0) + ' Wh</span></div>' +
+            '<div class="bar-track"><div class="bar-fill ' + b.cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      lastSummary =
+        copyStrings.title + '\n' +
+        (isEs ? 'Consumo: ' : 'Daily Load: ') + dailyWh + ' Wh/d • ' + psh + 'h PSH • ' + daysAutonomy + 'd autonomy (' + sysVolts + 'V ' + chem.toUpperCase() + ')\n' +
+        (isEs ? 'Paneles: ' : 'Solar Array: ') + panelCount + ' × ' + panelW + 'W (' + installedSolarW + 'W)\n' +
+        (isEs ? 'Batería: ' : 'Battery Bank: ') + WR.fmtNum(bankWh, 0) + ' Wh (' + WR.fmtNum(bankAh, 0) + ' Ah @ ' + sysVolts + 'V)\n' +
+        'MPPT: ' + recMpptA + 'A | ' + (isEs ? 'Inversor Onda Pura: ' : 'Pure Sine Inverter: ') + recInvW + 'W\n' +
+        window.location.href;
+    }
+
+    loadBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        loadBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        whInput.value = btn.getAttribute('data-sol-load') || '2500';
+        peakInput.value = btn.getAttribute('data-sol-peak') || '1500';
+        update();
+      });
+    });
+
+    pshBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pshBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        pshRange.value = btn.getAttribute('data-sol-psh-btn') || '4.5';
+        update();
+      });
+    });
+
+    dayBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        daysAutonomy = parseInt(btn.getAttribute('data-sol-days') || '2', 10);
+        dayBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        update();
+      });
+    });
+
+    chemBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chem = btn.getAttribute('data-sol-chem') || 'lifepo4';
+        chemBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        update();
+      });
+    });
+
+    voltBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sysVolts = parseInt(btn.getAttribute('data-sol-v') || '24', 10);
+        voltBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        update();
+      });
+    });
+
+    [whInput, peakInput, pshRange, panelSelect].forEach((el) => {
+      el.addEventListener('input', () => {
+        if (el === whInput || el === peakInput) loadBtns.forEach((b) => b.classList.remove('is-active'));
+        if (el === pshRange) pshBtns.forEach((b) => b.classList.remove('is-active'));
+        update();
+      });
+    });
+
+    copyBtn.addEventListener('click', () => WR.copyText(lastSummary, copyToast, copyStrings.copied));
+
+    update();
+  })();
+</script>

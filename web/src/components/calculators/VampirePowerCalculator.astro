@@ -1,0 +1,287 @@
+---
+import RatePresetBar from '../RatePresetBar.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEs = lang === 'es';
+
+const standbyDevices = [
+  { id: 'cable', nameEn: 'Cable Box / DVR', nameEs: 'Decodificador TV / Cable', w: 18, qty: 1, controllable: true, noteEn: '18W nonstop even when "off"', noteEs: '18W sin parar aunque esté apagado' },
+  { id: 'console', nameEn: 'Gaming Console (Instant-On)', nameEs: 'Consola (Modo Inicio Rápido)', w: 14, qty: 1, controllable: true, noteEn: '14W in Rest/Instant-On mode', noteEs: '14W en modo Reposo / Rápido' },
+  { id: 'coffee', nameEn: 'Coffee Maker (Standby/Warm)', nameEs: 'Cafetera (Espera / Caliente)', w: 25, qty: 1, controllable: true, noteEn: '25W keeping boiler/plate warm', noteEs: '25W manteniendo resistencia tibia' },
+  { id: 'pc', nameEn: 'Desktop PC (Sleep Mode)', nameEs: 'PC de Escritorio (Suspensión)', w: 10, qty: 1, controllable: true, noteEn: '10W sleep + peripherals', noteEs: '10W en suspensión y periféricos' },
+  { id: 'router', nameEn: 'Wi-Fi Router & Modem', nameEs: 'Router Wi-Fi y Módem', w: 9, qty: 1, controllable: false, noteEn: '9W (always-on, excluded from strip ROI)', noteEs: '9W (siempre activo, excluido del ROI)' },
+  { id: 'soundbar', nameEn: 'Soundbar + Wireless Sub', nameEs: 'Barra de Sonido + Subwoofer', w: 8, qty: 1, controllable: true, noteEn: '8W waiting for Bluetooth/HDMI wake', noteEs: '8W esperando señal HDMI/BT' },
+  { id: 'printer', nameEn: 'Wi-Fi Printer (Idle)', nameEs: 'Impresora Wi-Fi (En Espera)', w: 7, qty: 1, controllable: true, noteEn: '7W idle network radio & fuser', noteEs: '7W esperando trabajos por Wi-Fi' },
+  { id: 'microwave', nameEn: 'Microwave Clock / Display', nameEs: 'Microondas (Reloj Digital)', w: 4, qty: 1, controllable: true, noteEn: '4W LED display & control board', noteEs: '4W pantalla LED y placa interna' },
+  { id: 'tv', nameEn: 'Smart TV (Standby)', nameEs: 'Smart TV (Standby)', w: 2, qty: 2, controllable: true, noteEn: '2W modern standby per TV', noteEs: '2W en espera por televisor' },
+  { id: 'charger', nameEn: 'Idle Phone Chargers (Myth-Buster)', nameEs: 'Cargadores Móvil Vacíos (Mito)', w: 0.2, qty: 4, controllable: true, noteEn: 'Only 0.2W each! Barely pennies/yr', noteEs: '¡Solo 0,2W c/u! Apenas céntimos/año' },
+];
+
+const copyStrings = {
+  copied: isEs ? '¡Auditoría copiada!' : 'Audit copied!',
+  title: isEs ? 'WattRatio — Auditoría de Consumo Fantasma' : 'WattRatio — Vampire Power Audit',
+};
+---
+
+<section class="calc-workspace" data-vamp-calc>
+  <div class="calc-panel">
+    <h2 class="panel-title">
+      <span>{isEs ? '1. Cuenta tus Dispositivos en Standby' : '1. Count Your Standby Devices'}</span>
+      <button type="button" class="btn btn-secondary btn-sm" data-vamp-reset>
+        {isEs ? 'Reiniciar' : 'Reset'}
+      </button>
+    </h2>
+
+    <RatePresetBar lang={lang} idPrefix="vamp" />
+
+    <div class="device-list" style="margin-bottom:1rem;">
+      {standbyDevices.map((d) => (
+        <div
+          class={`device-row${d.qty > 0 ? ' is-active' : ''}`}
+          data-vamp-row={d.id}
+          data-name={isEs ? d.nameEs : d.nameEn}
+          data-w={d.w}
+          data-controllable={d.controllable ? '1' : '0'}
+          data-default-qty={d.qty}
+        >
+          <span
+            class="tool-tag"
+            style={d.id === 'charger'
+              ? 'background:var(--amber-100); color:var(--amber-700); border-color:#fde68a; min-width:52px; text-align:center;'
+              : 'min-width:52px; text-align:center;'}
+          >
+            {d.w}W
+          </span>
+          <div class="device-meta">
+            <strong>{isEs ? d.nameEs : d.nameEn}</strong>
+            <span>{isEs ? d.noteEs : d.noteEn}</span>
+          </div>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label={isEs ? 'Restar uno' : 'Decrease quantity'}>−</button>
+            <output data-qty>{d.qty}</output>
+            <button type="button" data-step="1" aria-label={isEs ? 'Sumar uno' : 'Increase quantity'}>+</button>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="field" style="margin-bottom:0;">
+      <label for="vamp-strip-cost">
+        <span>{isEs ? 'Costo estimado de Regleta Inteligente (para ROI)' : 'Smart Power Strip Cost (for ROI Payback)'}</span>
+      </label>
+      <input id="vamp-strip-cost" type="number" class="input" min="1" max="500000" step="1" value={isEs ? '28' : '30'} />
+      <p class="field-hint">
+        {isEs
+          ? 'Introduce el precio en la misma moneda seleccionada arriba (ej. 28 €, $30 USD, $600 MXN, $120.000 COP).'
+          : 'Enter price in the same currency selected above (e.g., $30 USD, £25, €28, $600 MXN).'}
+      </p>
+    </div>
+  </div>
+
+  <div class="calc-results-panel" aria-live="polite">
+    <h2 class="panel-title">
+      <span>{isEs ? '2. Desperdicio Anual y Retorno (ROI)' : '2. Annual Waste & Smart Strip ROI'}</span>
+      <span class="tool-tag" data-vamp-total-w>95.8 W</span>
+    </h2>
+
+    <div class="kpi-hero">
+      <div class="kpi-hero-label">{isEs ? 'Gasto Anual en Consumo Fantasma' : 'Annual Vampire Power Waste'}</div>
+      <div class="kpi-hero-value" data-vamp-annual-cost>$151.06 / yr</div>
+      <div class="kpi-hero-sub" data-vamp-annual-kwh>839.2 kWh / year (24/7)</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box is-highlight">
+        <span class="kpi-label">{isEs ? 'Ahorro Controlable' : 'Cuttable Standby Savings'}</span>
+        <span class="kpi-val" data-vamp-cuttable>$136.87 / yr</span>
+        <span class="kpi-sub" data-vamp-cut-w>86.8 W (excl. router)</span>
+      </div>
+      <div class="kpi-box is-amber">
+        <span class="kpi-label">{isEs ? 'Retorno Regleta Inteligente' : 'Smart Strip ROI Payback'}</span>
+        <span class="kpi-val" data-vamp-roi>2.6 mo</span>
+        <span class="kpi-sub" data-vamp-roi-sub>Pays for itself fast</span>
+      </div>
+    </div>
+
+    <div class="bars-card">
+      <h3 class="bars-title">
+        {isEs ? 'Tus 3 Mayores Culpables de Consumo Fantasma' : 'Your Top 3 Standby Offenders (Annual Cost)'}
+      </h3>
+      <div data-vamp-top3></div>
+    </div>
+
+    <div class="callout callout-amber" data-vamp-myth></div>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary btn-sm" data-copy-btn>
+        <Icon name="copy" size={15} />
+        <span>{isEs ? 'Copiar / Compartir Auditoría' : 'Copy / Share Audit'}</span>
+      </button>
+      <span class="copy-toast" data-copy-toast role="status"></span>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ copyStrings, isEs }}>
+  (function () {
+    const root = document.querySelector('[data-vamp-calc]');
+    if (!root || !window.WattRatio) return;
+    const WR = window.WattRatio;
+
+    let lastSummary = '';
+    const rows = Array.from(root.querySelectorAll('[data-vamp-row]'));
+    const stripCostInput = root.querySelector('#vamp-strip-cost');
+    const resetBtn = root.querySelector('[data-vamp-reset]');
+
+    const totalWTag = root.querySelector('[data-vamp-total-w]');
+    const outAnnualCost = root.querySelector('[data-vamp-annual-cost]');
+    const outAnnualKwh = root.querySelector('[data-vamp-annual-kwh]');
+    const outCuttable = root.querySelector('[data-vamp-cuttable]');
+    const outCutW = root.querySelector('[data-vamp-cut-w]');
+    const outRoi = root.querySelector('[data-vamp-roi]');
+    const outRoiSub = root.querySelector('[data-vamp-roi-sub]');
+    const top3El = root.querySelector('[data-vamp-top3]');
+    const mythEl = root.querySelector('[data-vamp-myth]');
+    const copyBtn = root.querySelector('[data-copy-btn]');
+    const copyToast = root.querySelector('[data-copy-toast]');
+
+    // Suggest sensible smart strip cost when switching regional currency presets
+    const STRIP_DEFAULTS = { '$': 30, '£': 25, '€': 28, 'MX$': 550, 'COP $': 120000 };
+    let lastSymbol = null;
+
+    const rateCtrl = WR.bindRateBar('vamp', function (st) {
+      if (lastSymbol && st.symbol !== lastSymbol && STRIP_DEFAULTS[st.symbol]) {
+        stripCostInput.value = String(STRIP_DEFAULTS[st.symbol]);
+      }
+      lastSymbol = st.symbol;
+      update();
+    });
+    lastSymbol = rateCtrl.getState().symbol;
+
+    function update() {
+      const { rate, symbol } = rateCtrl.getState();
+      const stripCost = Math.max(1, parseFloat(stripCostInput.value) || 30);
+
+      let totalW = 0;
+      let cuttableW = 0;
+      let chargerAnnualCost = 0;
+      let chargerQty = 0;
+      const activeItems = [];
+
+      rows.forEach((row) => {
+        const qtyEl = row.querySelector('[data-qty]');
+        const qty = Math.max(0, parseInt(qtyEl.textContent, 10) || 0);
+        const w = parseFloat(row.getAttribute('data-w') || '0');
+        const controllable = row.getAttribute('data-controllable') === '1';
+        const name = row.getAttribute('data-name') || '';
+        const id = row.getAttribute('data-vamp-row') || '';
+
+        row.classList.toggle('is-active', qty > 0);
+        const itemW = w * qty;
+        const itemKwh = (itemW * 8760) / 1000;
+        const itemCost = itemKwh * rate;
+
+        totalW += itemW;
+        if (controllable) cuttableW += itemW;
+        if (id === 'charger') {
+          chargerQty = qty;
+          chargerAnnualCost = itemCost;
+        }
+        if (qty > 0) {
+          activeItems.push({ id, name, qty, itemW, itemKwh, itemCost });
+        }
+      });
+
+      const annualKwh = (totalW * 8760) / 1000;
+      const annualCost = annualKwh * rate;
+      const cuttableKwh = (cuttableW * 8760) / 1000;
+      const cuttableCost = cuttableKwh * rate;
+
+      const monthlyCutSavings = cuttableCost / 12;
+      const paybackMonths = monthlyCutSavings > 0 ? stripCost / monthlyCutSavings : Infinity;
+
+      totalWTag.textContent = WR.fmtNum(totalW, 1) + ' W';
+      outAnnualCost.textContent = WR.fmtMoney(annualCost, symbol, rate) + (isEs ? ' / año' : ' / yr');
+      outAnnualKwh.textContent = WR.fmtNum(annualKwh, 1) + (isEs ? ' kWh / año (24/7)' : ' kWh / year (24/7)');
+      outCuttable.textContent = WR.fmtMoney(cuttableCost, symbol, rate) + (isEs ? ' / año' : ' / yr');
+      outCutW.textContent = WR.fmtNum(cuttableW, 1) + (isEs ? ' W controlables (sin router)' : ' W cuttable (excl. router)');
+
+      if (!Number.isFinite(paybackMonths)) {
+        outRoi.textContent = '—';
+        outRoiSub.textContent = isEs ? 'Añade dispositivos para calcular' : 'Add devices to compute ROI';
+      } else if (paybackMonths > 60) {
+        outRoi.textContent = '> 5 ' + (isEs ? 'años' : 'yrs');
+        outRoiSub.textContent = isEs ? 'Bajo standby: no necesitas regleta' : 'Low standby: skip buying a strip';
+      } else {
+        outRoi.textContent = WR.fmtNum(paybackMonths, 1) + (isEs ? ' meses' : ' months');
+        outRoiSub.textContent =
+          paybackMonths <= 12
+            ? (isEs ? '¡Excelente retorno en menos de 1 año!' : 'Great ROI — pays back under 1 year!')
+            : (isEs ? 'Retorno moderado con regleta inteligente' : 'Moderate payback with smart strip');
+      }
+
+      // Top 3 offenders
+      activeItems.sort((a, b) => b.itemCost - a.itemCost);
+      const top3 = activeItems.slice(0, 3);
+      if (!top3.length) {
+        top3El.innerHTML = '<p style="font-size:0.86rem; color:var(--slate-500); margin:0;">' + (isEs ? 'No hay dispositivos seleccionados.' : 'No standby devices selected.') + '</p>';
+      } else {
+        const maxC = Math.max(0.01, top3[0].itemCost);
+        top3El.innerHTML = top3
+          .map((item, idx) => {
+            const pct = Math.max(8, (item.itemCost / maxC) * 100);
+            const cls = idx === 0 ? 'is-red' : idx === 1 ? 'is-amber' : '';
+            return (
+              '<div class="bar-row">' +
+              '<div class="bar-head"><span>#' + (idx + 1) + ' ' + item.name + ' (×' + item.qty + ', ' + WR.fmtNum(item.itemW, 1) + 'W)</span><span>' + WR.fmtMoney(item.itemCost, symbol, rate) + (isEs ? '/año' : '/yr') + '</span></div>' +
+              '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      const topName = top3.length ? top3[0].name : (isEs ? 'tu mayor equipo' : 'your #1 offender');
+      const topCostStr = top3.length ? WR.fmtMoney(top3[0].itemCost, symbol, rate) : WR.fmtMoney(0, symbol, rate);
+      mythEl.innerHTML = isEs
+        ? '<strong>Mito Desmontado (Cargadores 0,2W):</strong> ' + chargerQty + ' cargadores de móvil vacíos cuestan solo <strong>' + WR.fmtMoney(chargerAnnualCost, symbol, rate) + '/año</strong> en total. Atacar tu culpable #1 (' + topName + ': <strong>' + topCostStr + '/año</strong>) genera mucho más ahorro real.'
+        : '<strong>0.2W Phone Charger Myth-Buster:</strong> ' + chargerQty + ' idle phone chargers cost only <strong>' + WR.fmtMoney(chargerAnnualCost, symbol, rate) + '/year</strong> combined. Cutting your #1 offender (' + topName + ' at <strong>' + topCostStr + '/yr</strong>) delivers far bigger bill savings.';
+
+      lastSummary =
+        copyStrings.title + '\n' +
+        (isEs ? 'Standby total: ' : 'Total standby: ') + WR.fmtNum(totalW, 1) + 'W (' + WR.fmtNum(annualKwh, 0) + ' kWh/yr = ' + WR.fmtMoney(annualCost, symbol, rate) + '/yr)\n' +
+        (isEs ? 'Retorno regleta inteligente: ' : 'Smart strip ROI: ') + (Number.isFinite(paybackMonths) ? WR.fmtNum(paybackMonths, 1) + ' mo' : 'N/A') + '\n' +
+        window.location.href;
+    }
+
+    rows.forEach((row) => {
+      const qtyEl = row.querySelector('[data-qty]');
+      row.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = parseInt(btn.getAttribute('data-step') || '0', 10);
+          const cur = parseInt(qtyEl.textContent, 10) || 0;
+          qtyEl.textContent = String(Math.max(0, Math.min(20, cur + delta)));
+          update();
+        });
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      rows.forEach((row) => {
+        row.querySelector('[data-qty]').textContent = row.getAttribute('data-default-qty') || '0';
+      });
+      update();
+    });
+
+    stripCostInput.addEventListener('input', update);
+    copyBtn.addEventListener('click', () => WR.copyText(lastSummary, copyToast, copyStrings.copied));
+
+    update();
+  })();
+</script>

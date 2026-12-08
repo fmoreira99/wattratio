@@ -1,0 +1,328 @@
+---
+import RatePresetBar from '../RatePresetBar.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEs = lang === 'es';
+
+const btuPresets = [
+  { btu: 5000, w: 500, label: '5,000 BTU (~500W)' },
+  { btu: 8000, w: 780, label: '8,000 BTU (~780W)' },
+  { btu: 10000, w: 960, label: '10,000 BTU (~960W)' },
+  { btu: 12000, w: 1150, label: '12,000 BTU (1 Ton)' },
+  { btu: 18000, w: 1750, label: '18,000 BTU (1.5 Ton)' },
+  { btu: 24000, w: 2350, label: '24,000 BTU (2 Ton)' },
+];
+
+const copyStrings = {
+  copied: isEs ? '¡Resumen copiado!' : 'Summary copied!',
+  title: isEs ? 'WattRatio — Costo Aire Acondicionado' : 'WattRatio — Air Conditioner Cost',
+  barStd: isEs ? 'Estándar (velocidad fija)' : 'Standard (Fixed-Speed)',
+  barInv: isEs ? 'Inverter (tu ajuste)' : 'Inverter (Current Setting)',
+  barEco: isEs ? 'Inverter + Modo Eco (+2 °C)' : 'Inverter + Eco Mode (+2°C)',
+};
+---
+
+<section class="calc-workspace" data-ac-calc>
+  <div class="calc-panel">
+    <h2 class="panel-title">
+      <span>{isEs ? '1. Capacidad, Tecnología y Uso' : '1. AC Capacity, Type & Usage'}</span>
+    </h2>
+
+    <RatePresetBar lang={lang} idPrefix="ac" />
+
+    <div class="field">
+      <label>{isEs ? 'Capacidad del equipo (BTU)' : 'Air Conditioner Size (BTU Presets)'}</label>
+      <div class="preset-chips">
+        {btuPresets.map((p) => (
+          <button
+            type="button"
+            class={`chip${p.btu === 12000 ? ' is-active' : ''}`}
+            data-btu-btn={p.btu}
+            data-watts={p.w}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ac-watts">
+        <span>{isEs ? 'Potencia nominal de enfriamiento (Vatios)' : 'Rated Cooling Power (Watts)'}</span>
+        <strong data-ac-rated-badge>1,150 W</strong>
+      </label>
+      <input id="ac-watts" type="number" class="input" min="150" max="10000" step="10" value="1150" />
+      <p class="field-hint">
+        {isEs
+          ? 'Puedes editar los vatios exactos de la etiqueta de tu equipo.'
+          : 'Override with exact rated cooling watts from your unit’s nameplate.'}
+      </p>
+    </div>
+
+    <div class="field">
+      <label>{isEs ? 'Tecnología del compresor' : 'Compressor Technology'}</label>
+      <div class="segmented" role="group">
+        <button type="button" data-ac-type="standard" aria-pressed="false">
+          {isEs ? 'Estándar (On/Off)' : 'Standard (Fixed)'}
+        </button>
+        <button type="button" class="is-active" data-ac-type="inverter" aria-pressed="true">
+          {isEs ? 'Inverter (-33% aprox.)' : 'Inverter (~33% less)'}
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>{isEs ? 'Temperatura objetivo del termostato' : 'Thermostat Temperature Preset'}</label>
+      <div class="segmented" role="group">
+        <button type="button" data-ac-temp="cold" aria-pressed="false">
+          {isEs ? 'Frío (20 °C)' : 'Cold (68°F / 20°C)'}
+        </button>
+        <button type="button" class="is-active" data-ac-temp="balanced" aria-pressed="true">
+          {isEs ? 'Equilibrado (23 °C)' : 'Balanced (73°F / 23°C)'}
+        </button>
+        <button type="button" data-ac-temp="eco" aria-pressed="false">
+          {isEs ? 'Eco (25 °C)' : 'Eco (77°F / 25°C)'}
+        </button>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="ac-hours">
+          <span>{isEs ? 'Horas al día' : 'Hours per Day'}</span>
+          <strong data-ac-hours-val>8 h</strong>
+        </label>
+        <input id="ac-hours" type="range" class="range" min="1" max="24" step="0.5" value="8" />
+      </div>
+      <div class="field">
+        <label for="ac-days">
+          <span>{isEs ? 'Días al mes' : 'Days per Month'}</span>
+          <strong data-ac-days-val>30 d</strong>
+        </label>
+        <input id="ac-days" type="range" class="range" min="1" max="31" step="1" value="30" />
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-results-panel" aria-live="polite">
+    <h2 class="panel-title">
+      <span>{isEs ? '2. Presupuesto de Climatización' : '2. Cooling Cost Breakdown'}</span>
+      <span class="tool-tag" data-ac-avg-w>~598 W avg</span>
+    </h2>
+
+    <div class="kpi-hero">
+      <div class="kpi-hero-label">{isEs ? 'Costo Mensual de Aire Acondicionado' : 'Estimated Monthly AC Cost'}</div>
+      <div class="kpi-hero-value" data-ac-monthly>$25.83</div>
+      <div class="kpi-hero-sub" data-ac-monthly-kwh>143.5 kWh / month</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <span class="kpi-label">{isEs ? 'Por Noche (8 horas)' : 'Per 8-Hour Night'}</span>
+        <span class="kpi-val" data-ac-night>$0.86</span>
+        <span class="kpi-sub" data-ac-night-kwh>4.78 kWh</span>
+      </div>
+      <div class="kpi-box is-amber">
+        <span class="kpi-label">{isEs ? 'Verano (4 Meses)' : '4-Month Summer'}</span>
+        <span class="kpi-val" data-ac-summer>$103.33</span>
+        <span class="kpi-sub" data-ac-summer-kwh>574.1 kWh</span>
+      </div>
+      <div class="kpi-box is-highlight">
+        <span class="kpi-label">{isEs ? 'Ahorro Inverter vs Estándar' : 'Inverter vs Standard Savings'}</span>
+        <span class="kpi-val" data-ac-inv-save>$51.67 / season</span>
+        <span class="kpi-sub" data-ac-inv-save-yr>$155.00 / 12 mo</span>
+      </div>
+      <div class="kpi-box is-highlight">
+        <span class="kpi-label">{isEs ? 'Ahorro Subir +2 °C (Eco)' : '+2°C Eco Tip Savings'}</span>
+        <span class="kpi-val" data-ac-eco-save>$14.47 / season</span>
+        <span class="kpi-sub">{isEs ? '~14% menos consumo' : '~14% less cooling draw'}</span>
+      </div>
+    </div>
+
+    <div class="bars-card">
+      <h3 class="bars-title">
+        {isEs ? 'Comparativa Mensual: Estándar vs Inverter vs Eco' : 'Monthly Cost: Standard vs Inverter vs Eco'}
+      </h3>
+      <div data-ac-bars></div>
+    </div>
+
+    <div class="callout callout-emerald" data-ac-tip></div>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary btn-sm" data-copy-btn>
+        <Icon name="copy" size={15} />
+        <span>{isEs ? 'Copiar / Compartir Resultado' : 'Copy / Share Result'}</span>
+      </button>
+      <span class="copy-toast" data-copy-toast role="status"></span>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ copyStrings, isEs }}>
+  (function () {
+    const root = document.querySelector('[data-ac-calc]');
+    if (!root || !window.WattRatio) return;
+    const WR = window.WattRatio;
+
+    let acType = 'inverter';
+    let acTemp = 'balanced';
+    let lastSummary = '';
+
+    const TEMP_FACTOR = { cold: 1.18, balanced: 1.0, eco: 0.84 };
+    const TYPE_DUTY = { standard: 0.78, inverter: 0.52 };
+
+    const wattsInput = root.querySelector('#ac-watts');
+    const hoursRange = root.querySelector('#ac-hours');
+    const daysRange = root.querySelector('#ac-days');
+    const btuBtns = root.querySelectorAll('[data-btu-btn]');
+    const typeBtns = root.querySelectorAll('[data-ac-type]');
+    const tempBtns = root.querySelectorAll('[data-ac-temp]');
+
+    const ratedBadge = root.querySelector('[data-ac-rated-badge]');
+    const hoursVal = root.querySelector('[data-ac-hours-val]');
+    const daysVal = root.querySelector('[data-ac-days-val]');
+    const avgWBadge = root.querySelector('[data-ac-avg-w]');
+
+    const outMonthly = root.querySelector('[data-ac-monthly]');
+    const outMonthlyKwh = root.querySelector('[data-ac-monthly-kwh]');
+    const outNight = root.querySelector('[data-ac-night]');
+    const outNightKwh = root.querySelector('[data-ac-night-kwh]');
+    const outSummer = root.querySelector('[data-ac-summer]');
+    const outSummerKwh = root.querySelector('[data-ac-summer-kwh]');
+    const outInvSave = root.querySelector('[data-ac-inv-save]');
+    const outInvSaveYr = root.querySelector('[data-ac-inv-save-yr]');
+    const outEcoSave = root.querySelector('[data-ac-eco-save]');
+    const barsEl = root.querySelector('[data-ac-bars]');
+    const tipEl = root.querySelector('[data-ac-tip]');
+    const copyBtn = root.querySelector('[data-copy-btn]');
+    const copyToast = root.querySelector('[data-copy-toast]');
+
+    const rateCtrl = WR.bindRateBar('ac', update);
+
+    function calcAvgW(ratedW, type, temp) {
+      return Math.min(ratedW, ratedW * TYPE_DUTY[type] * TEMP_FACTOR[temp]);
+    }
+
+    function update() {
+      const { rate, symbol } = rateCtrl.getState();
+      const ratedW = Math.max(100, parseFloat(wattsInput.value) || 1150);
+      const hours = parseFloat(hoursRange.value) || 8;
+      const days = parseInt(daysRange.value, 10) || 30;
+
+      const avgW = calcAvgW(ratedW, acType, acTemp);
+      const stdAvgW = calcAvgW(ratedW, 'standard', acTemp);
+      const invAvgW = calcAvgW(ratedW, 'inverter', acTemp);
+      const invEcoAvgW = calcAvgW(ratedW, 'inverter', 'eco');
+
+      const nightKwh = (avgW * 8) / 1000;
+      const monthlyKwh = (avgW * hours * days) / 1000;
+      const summerKwh = monthlyKwh * 4;
+
+      const nightCost = nightKwh * rate;
+      const monthlyCost = monthlyKwh * rate;
+      const summerCost = summerKwh * rate;
+
+      const stdMonthlyCost = ((stdAvgW * hours * days) / 1000) * rate;
+      const invMonthlyCost = ((invAvgW * hours * days) / 1000) * rate;
+      const invEcoMonthlyCost = ((invEcoAvgW * hours * days) / 1000) * rate;
+
+      const invSeasonSave = Math.max(0, (stdMonthlyCost - invMonthlyCost) * 4);
+      const invYearSave = Math.max(0, (stdMonthlyCost - invMonthlyCost) * 12);
+      const ecoSeasonSave = summerCost * 0.14;
+
+      ratedBadge.textContent = WR.fmtNum(ratedW, 0) + ' W';
+      hoursVal.textContent = WR.fmtNum(hours, hours % 1 === 0 ? 0 : 1) + ' h';
+      daysVal.textContent = days + ' d';
+      avgWBadge.textContent = '~' + WR.fmtNum(avgW, 0) + (isEs ? ' W medios' : ' W avg');
+
+      outMonthly.textContent = WR.fmtMoney(monthlyCost, symbol, rate);
+      outMonthlyKwh.textContent = WR.fmtNum(monthlyKwh, 1) + (isEs ? ' kWh / mes' : ' kWh / month');
+      outNight.textContent = WR.fmtMoney(nightCost, symbol, rate);
+      outNightKwh.textContent = WR.fmtNum(nightKwh, 2) + ' kWh';
+      outSummer.textContent = WR.fmtMoney(summerCost, symbol, rate);
+      outSummerKwh.textContent = WR.fmtNum(summerKwh, 1) + ' kWh';
+      outInvSave.textContent = WR.fmtMoney(invSeasonSave, symbol, rate) + (isEs ? ' / verano' : ' / summer');
+      outInvSaveYr.textContent = WR.fmtMoney(invYearSave, symbol, rate) + (isEs ? ' / 12 meses' : ' / 12 mo');
+      outEcoSave.textContent = WR.fmtMoney(ecoSeasonSave, symbol, rate) + (isEs ? ' / verano' : ' / summer');
+
+      const bars = [
+        { label: copyStrings.barStd, cost: stdMonthlyCost, cls: 'is-amber' },
+        { label: copyStrings.barInv, cost: invMonthlyCost, cls: '' },
+        { label: copyStrings.barEco, cost: invEcoMonthlyCost, cls: 'is-slate' },
+      ];
+      const maxC = Math.max(0.01, ...bars.map((b) => b.cost));
+      barsEl.innerHTML = bars
+        .map((b) => {
+          const pct = Math.max(6, Math.min(100, (b.cost / maxC) * 100));
+          return (
+            '<div class="bar-row">' +
+            '<div class="bar-head"><span>' + b.label + '</span><span>' + WR.fmtMoney(b.cost, symbol, rate) + (isEs ? '/mes' : '/mo') + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill ' + b.cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      tipEl.innerHTML = isEs
+        ? '<strong>Consejo Eco (+2 °C):</strong> Subir el termostato 2 °C y usar un ventilador de techo (~30W) reduce tu consumo de verano aproximadamente un 14%, ahorrando <strong>' + WR.fmtMoney(ecoSeasonSave, symbol, rate) + '</strong> en 4 meses.'
+        : '<strong>+2°C Eco Tip:</strong> Raising your thermostat by 2°C (~3.6°F) paired with a 30W ceiling fan cuts cooling draw by ~14%, saving <strong>' + WR.fmtMoney(ecoSeasonSave, symbol, rate) + '</strong> over a 4-month summer.';
+
+      lastSummary =
+        copyStrings.title + '\n' +
+        WR.fmtNum(ratedW, 0) + 'W (' + acType + ', ' + acTemp + ') • ' + hours + 'h/d × ' + days + 'd/mo\n' +
+        (isEs ? 'Noche (8h): ' : '8h Night: ') + WR.fmtMoney(nightCost, symbol, rate) + '\n' +
+        (isEs ? 'Mensual: ' : 'Monthly: ') + WR.fmtMoney(monthlyCost, symbol, rate) + ' (' + WR.fmtNum(monthlyKwh, 1) + ' kWh)\n' +
+        (isEs ? 'Verano (4m): ' : '4-Month Summer: ') + WR.fmtMoney(summerCost, symbol, rate) + '\n' +
+        window.location.href;
+    }
+
+    btuBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btuBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        wattsInput.value = btn.getAttribute('data-watts') || '1150';
+        update();
+      });
+    });
+
+    typeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        acType = btn.getAttribute('data-ac-type') || 'inverter';
+        typeBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        update();
+      });
+    });
+
+    tempBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        acTemp = btn.getAttribute('data-ac-temp') || 'balanced';
+        tempBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        update();
+      });
+    });
+
+    wattsInput.addEventListener('input', () => {
+      btuBtns.forEach((b) => b.classList.remove('is-active'));
+      update();
+    });
+    hoursRange.addEventListener('input', update);
+    daysRange.addEventListener('input', update);
+    copyBtn.addEventListener('click', () => WR.copyText(lastSummary, copyToast, copyStrings.copied));
+
+    update();
+  })();
+</script>

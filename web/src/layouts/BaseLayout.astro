@@ -1,0 +1,369 @@
+---
+import '../styles/global.css';
+import {
+  absUrl,
+  CALCULATOR_KEYS,
+  DISCLOSURES,
+  getAlternatePath,
+  getPagePath,
+  LEGAL_KEYS,
+  SITE_NAME,
+  url,
+  type Lang,
+  type PageKey,
+} from '../config/site';
+import { monetization } from '../config/monetization';
+import { CALCULATORS } from '../data/calculators';
+import type { CalculatorKey } from '../data/gear';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  pageKey: PageKey;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, lang, pageKey, jsonLd = [] } = Astro.props;
+
+const currentPath = getPagePath(pageKey, lang);
+const alternatePath = getAlternatePath(pageKey, lang);
+const enAbs = absUrl(getPagePath(pageKey, 'en'));
+const esAbs = absUrl(getPagePath(pageKey, 'es'));
+const canonical = absUrl(currentPath);
+const ogImage = absUrl('/og-cover.svg');
+
+const calcList = CALCULATOR_KEYS as CalculatorKey[];
+const navItems = calcList.map((key) => ({
+  key,
+  label: CALCULATORS[lang][key].shortTitle,
+  href: url(getPagePath(key, lang)),
+  active: pageKey === key,
+}));
+
+const legalLabels: Record<Lang, Record<string, string>> = {
+  en: {
+    about: 'About',
+    contact: 'Contact',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Use',
+    affiliate: 'Affiliate Disclosure',
+  },
+  es: {
+    about: 'Acerca de',
+    contact: 'Contacto',
+    privacy: 'Política de Privacidad',
+    terms: 'Términos de Uso',
+    affiliate: 'Divulgación de Afiliados',
+  },
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: absUrl(lang === 'es' ? '/es' : '/en'),
+  inLanguage: lang,
+};
+
+const allSchemas = [websiteSchema, ...jsonLd];
+const { ga4Id, gscVerification, bingVerification } = monetization.siteMeta;
+const { provider, adsenseClientId } = monetization.adNetwork;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enAbs} />
+    <link rel="alternate" hreflang="es" href={esAbs} />
+    <link rel="alternate" hreflang="x-default" href={enAbs} />
+
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {allSchemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    {ga4Id && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', ga4Id);
+        </script>
+      </>
+    )}
+
+    {provider === 'adsense' && adsenseClientId && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+    <script is:inline>
+      (function () {
+        // Shared WattRatio calculator helpers (defined in <head> before <slot /> calculator scripts execute)
+        window.WattRatio = {
+          fmtMoney: function (amount, symbol, rate) {
+            const n = Number.isFinite(amount) ? amount : 0;
+            const sym = symbol || '$';
+            const decimals = rate >= 50 ? 0 : 2;
+            const formatted = n.toLocaleString(undefined, {
+              minimumFractionDigits: decimals,
+              maximumFractionDigits: decimals,
+            });
+            return sym + formatted;
+          },
+          fmtNum: function (val, decimals) {
+            const n = Number.isFinite(val) ? val : 0;
+            const d = decimals === undefined ? 1 : decimals;
+            return n.toLocaleString(undefined, {
+              minimumFractionDigits: d,
+              maximumFractionDigits: d,
+            });
+          },
+          bindRateBar: function (prefix, onChange) {
+            const bar = document.querySelector('[data-rate-bar="' + prefix + '"]');
+            if (!bar) {
+              return {
+                getState: function () { return { rate: 0.18, symbol: '$' }; },
+              };
+            }
+            const rateInput = bar.querySelector('[data-rate-input]');
+            const symInput = bar.querySelector('[data-symbol-input]');
+            const chips = bar.querySelectorAll('[data-rate-preset]');
+
+            function getState() {
+              const rate = Math.max(0, parseFloat(rateInput.value) || 0);
+              const symbol = (symInput.value || '$').trim() || '$';
+              return { rate: rate, symbol: symbol };
+            }
+
+            chips.forEach(function (chip) {
+              chip.addEventListener('click', function () {
+                chips.forEach(function (c) {
+                  c.classList.remove('is-active');
+                  c.setAttribute('aria-pressed', 'false');
+                });
+                chip.classList.add('is-active');
+                chip.setAttribute('aria-pressed', 'true');
+                rateInput.value = chip.getAttribute('data-rate') || '0.18';
+                symInput.value = chip.getAttribute('data-symbol') || '$';
+                onChange(getState());
+              });
+            });
+
+            function onManual() {
+              chips.forEach(function (c) {
+                c.classList.remove('is-active');
+                c.setAttribute('aria-pressed', 'false');
+              });
+              onChange(getState());
+            }
+
+            rateInput.addEventListener('input', onManual);
+            symInput.addEventListener('input', onManual);
+
+            return { getState: getState };
+          },
+          copyText: function (text, toastEl, msg) {
+            function done() {
+              if (!toastEl) return;
+              toastEl.textContent = msg;
+              clearTimeout(toastEl._t);
+              toastEl._t = setTimeout(function () { toastEl.textContent = ''; }, 2600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else {
+              fallback();
+            }
+            function fallback() {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch {}
+              document.body.removeChild(ta);
+              done();
+            }
+          },
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={url(getPagePath('home', lang))} class="brand" aria-label="WattRatio Home">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+          </span>
+          <span>WattRatio</span>
+          <span class="brand-badge">Lab</span>
+        </a>
+
+        <nav class="nav-desktop" aria-label={lang === 'es' ? 'Calculadoras principales' : 'Primary calculators'}>
+          {navItems.map((item) => (
+            <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href={url(alternatePath)}
+            class="lang-switch"
+            hreflang={lang === 'en' ? 'es' : 'en'}
+            title={lang === 'en' ? 'Cambiar a Español' : 'Switch to English'}
+          >
+            <Icon name="globe" size={15} />
+            <span>{lang === 'en' ? 'ES' : 'EN'}</span>
+          </a>
+          <button
+            type="button"
+            class="menu-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label={lang === 'es' ? 'Abrir menú' : 'Open menu'}
+            data-menu-toggle
+          >
+            <Icon name="menu" size={20} />
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label={lang === 'es' ? 'Menú móvil' : 'Mobile menu'}>
+        <div class="container mobile-nav-grid">
+          <a href={url(getPagePath('home', lang))} aria-current={pageKey === 'home' ? 'page' : undefined}>
+            {lang === 'es' ? 'Inicio' : 'Home'}
+          </a>
+          {navItems.map((item) => (
+            <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <a href={url(getPagePath('home', lang))} class="brand" style="margin-bottom:0.75rem;">
+              <span class="brand-mark">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" aria-hidden="true">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                </svg>
+              </span>
+              <span>WattRatio</span>
+            </a>
+            <p style="font-size:0.86rem; color:var(--slate-400); margin:0.5rem 0 0;">
+              {lang === 'es'
+                ? 'Calculadoras de electricidad, aire acondicionado, estaciones portátiles y energía solar con física real y tarifas locales.'
+                : 'Real-world electricity cost, AC, portable power station, and solar battery calculators built with honest engineering math.'}
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>{lang === 'es' ? 'Calculadoras' : 'Calculators'}</h3>
+            <ul class="footer-links">
+              {navItems.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>{lang === 'es' ? 'Legal y Transparencia' : 'Trust & Compliance'}</h3>
+            <ul class="footer-links">
+              {LEGAL_KEYS.map((lk) => (
+                <li>
+                  <a href={url(getPagePath(lk, lang))}>{legalLabels[lang][lk]}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>{lang === 'es' ? 'Idioma / Language' : 'Language / Idioma'}</h3>
+            <ul class="footer-links">
+              <li><a href={url(getPagePath(pageKey, 'en'))}>English (EN)</a></li>
+              <li><a href={url(getPagePath(pageKey, 'es'))}>Español (ES)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-disclosure" role="note">
+          <strong>{lang === 'es' ? 'Divulgación de Afiliados:' : 'Affiliate Disclosure:'}</strong>{' '}
+          {DISCLOSURES[lang]}{' '}
+          <a href={url(getPagePath('affiliate', lang))} style="color:var(--emerald-400); text-decoration:underline;">
+            {lang === 'es' ? 'Más información' : 'Learn more'}
+          </a>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} WattRatio Energy Lab. {lang === 'es' ? 'Todos los derechos reservados.' : 'All rights reserved.'}</span>
+          <span>
+            {lang === 'es'
+              ? 'Cálculos 100% en tu navegador • Sin registros'
+              : '100% client-side math • Free & privacy-first'}
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        // Mobile navigation toggle
+        const toggle = document.querySelector('[data-menu-toggle]');
+        const nav = document.getElementById('mobile-nav');
+        if (toggle && nav) {
+          toggle.addEventListener('click', function () {
+            const open = nav.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+# WattRatio ads.txt
+# Uncomment and replace with your authorized publisher IDs once approved:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

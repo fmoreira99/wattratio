@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdSlot from './AdSlot.astro';
+import AffiliateDisclosureBanner from './AffiliateDisclosureBanner.astro';
+import AmazonGearSection from './AmazonGearSection.astro';
+import Icon from './Icon.astro';
+import { CALCULATORS } from '../data/calculators';
+import type { CalculatorKey } from '../data/gear';
+import { absUrl, CALCULATOR_KEYS, getPagePath, url, type Lang } from '../config/site';
+
+interface Props {
+  calcKey: CalculatorKey;
+  lang: Lang;
+}
+
+const { calcKey, lang } = Astro.props;
+const content = CALCULATORS[lang][calcKey];
+const pageUrl = absUrl(getPagePath(calcKey, lang));
+
+const relatedKeys = (CALCULATOR_KEYS as CalculatorKey[]).filter((k) => k !== calcKey).slice(0, 3);
+
+const softwareAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: content.title,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  url: pageUrl,
+  inLanguage: lang,
+  description: content.metaDescription,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: content.faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={content.metaTitle}
+  description={content.metaDescription}
+  lang={lang}
+  pageKey={calcKey}
+  jsonLd={[softwareAppSchema, faqSchema]}
+>
+  <section class="hero-dark hero-compact">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={url(getPagePath('home', lang))}>
+          {lang === 'es' ? 'Inicio' : 'Home'}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>{content.category}</span>
+      </nav>
+      <span class="eyebrow">
+        <Icon name={content.icon} size={14} />
+        <span>{content.category}</span>
+      </span>
+      <h1>{content.title}</h1>
+      <p class="hero-lead">{content.heroSummary}</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <AffiliateDisclosureBanner lang={lang} />
+    <AdSlot position="top" lang={lang} />
+
+    <!-- Interactive Calculator -->
+    <slot />
+
+    <AdSlot position="mid" lang={lang} />
+
+    <!-- Dynamic Evergreen Amazon Gear Recommendations -->
+    <AmazonGearSection calcKey={calcKey} lang={lang} />
+
+    <!-- Educational Guide, Formulas & FAQ -->
+    <article class="prose-card">
+      <h2>{content.guideHeading}</h2>
+      {content.guideParagraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+
+      <h3>{lang === 'es' ? 'Fórmulas Utilizadas por WattRatio' : 'Formulas Used by WattRatio'}</h3>
+      <div class="formula-grid">
+        {content.formulas.map((f) => (
+          <div class="formula-box">
+            <strong>{f.label}</strong>
+            <code>{f.expression}</code>
+            <span>{f.note}</span>
+          </div>
+        ))}
+      </div>
+
+      <h3>{content.tipsHeading}</h3>
+      <ul class="tips-list">
+        {content.tips.map((tip) => (
+          <li>{tip}</li>
+        ))}
+      </ul>
+
+      <h3>{lang === 'es' ? 'Preguntas Frecuentes (FAQ)' : 'Frequently Asked Questions'}</h3>
+      <div class="faq-list">
+        {content.faqs.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </article>
+
+    <!-- Related Calculators -->
+    <section class="section" aria-labelledby="related-tools-heading">
+      <h2 id="related-tools-heading" class="section-heading">
+        {lang === 'es' ? 'Otras Calculadoras de Energía' : 'More WattRatio Energy Calculators'}
+      </h2>
+      <div class="tool-grid">
+        {relatedKeys.map((rk) => {
+          const tool = CALCULATORS[lang][rk];
+          return (
+            <a href={url(getPagePath(rk, lang))} class="tool-card">
+              <div class="tool-card-top">
+                <span class="tool-icon">
+                  <Icon name={tool.icon} size={20} />
+                </span>
+                <span class="tool-tag">{tool.category}</span>
+              </div>
+              <h3>{tool.title}</h3>
+              <p>{tool.cardBenefit}</p>
+              <span class="tool-card-link">
+                {lang === 'es' ? 'Abrir calculadora →' : 'Open calculator →'}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <AdSlot position="bottom" lang={lang} />
+  </div>
+</BaseLayout>

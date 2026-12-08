@@ -1,0 +1,513 @@
+{
+  "episodes": [
+    {
+      "id": "en_01_space_heater",
+      "lang": "en",
+      "category": "WINTER BILL MATH",
+      "title": "The $260 Space Heater Mistake (Do This Math First)",
+      "short_title": "The $260 Space Heater Mistake",
+      "hook_badge": "WINTER COST TRAP",
+      "accent": "red",
+      "seo": {
+        "youtube_title": "The $260 Space Heater Mistake (Do This Math First) #Shorts",
+        "description_intro": "A $30 portable space heater pulls 1,500 watts continuously—just like running 18 heated blankets at once. Here is the exact kWh math for US, UK, and Canada before winter hits your electric bill.",
+        "pinned_comment_cta": "Run your exact room heating cost in 10 seconds with our free WattRatio calculator:",
+        "tags": [
+          "space heater electricity cost",
+          "electric bill savings",
+          "1500w space heater",
+          "heated blanket vs space heater",
+          "energy efficiency",
+          "WattRatio",
+          "winter heating tips",
+          "kWh calculator"
+        ],
+        "hashtags": "#WattRatio #EnergySavings #ElectricBill #SpaceHeater #PersonalFinance"
+      },
+      "thumbnail": {
+        "eyebrow": "DO THIS MATH FIRST",
+        "hero_value": "$260",
+        "hero_label": "SPACE HEATER TRAP",
+        "headline": "1,500W vs 80W\n15x Cheaper Heat",
+        "accent": "red"
+      },
+      "scenes": [
+        {
+          "id": "hook",
+          "type": "hook_alert",
+          "eyebrow": "WINTER COST ALERT",
+          "accent": "red",
+          "hero_number": 260,
+          "hero_prefix": "$",
+          "hero_suffix": "",
+          "hero_sublabel": "HIDDEN WINTER BILL",
+          "headline": "The $30 Space Heater\nMistake",
+          "subtext": "Tiny price tag. Massive 1,500W power draw.",
+          "narration": "That thirty dollar space heater in your bedroom can quietly add up to two hundred sixty dollars to your winter electric bill. Do this quick math before you plug it in."
+        },
+        {
+          "id": "formula",
+          "type": "formula_breakdown",
+          "eyebrow": "THE 60-DAY FORMULA",
+          "accent": "amber",
+          "headline": "1,500W Runs 720 kWh",
+          "formula_pills": ["1,500 W", "×", "8 hrs/day", "×", "60 days"],
+          "result_label": "TOTAL WINTER ENERGY",
+          "result_value": "720 kWh",
+          "rows": [
+            {"label": "United States ($0.18/kWh)", "value": "$130 / heater", "color": "amber"},
+            {"label": "United Kingdom (£0.26/kWh)", "value": "£187 / heater", "color": "amber"},
+            {"label": "Canada / Peak ($0.32/kWh)", "value": "$230–$260+", "color": "red"}
+          ],
+          "narration": "A standard fifteen hundred watt heater running eight hours a night for sixty winter days burns seven hundred twenty kilowatt hours. At US rates that is one hundred thirty dollars, in the UK one hundred eighty seven pounds, and in Canada or peak tiers over two hundred thirty dollars for a single unit."
+        },
+        {
+          "id": "comparison",
+          "type": "comparison_bars",
+          "eyebrow": "HEAD-TO-HEAD COST",
+          "accent": "emerald",
+          "headline": "Heat the Person,\nNot the Whole Room",
+          "delta_badge": "15× CHEAPER",
+          "bars": [
+            {
+              "label": "1,500W Space Heater",
+              "sublabel": "720 kWh / 60 winter nights",
+              "value": 1500,
+              "max_value": 1600,
+              "display_value": "$130–$260",
+              "watts_tag": "1,500W",
+              "color": "red"
+            },
+            {
+              "label": "80W Heated Throw",
+              "sublabel": "38 kWh / 60 winter nights",
+              "value": 80,
+              "max_value": 1600,
+              "display_value": "$7–$14",
+              "watts_tag": "80W",
+              "color": "emerald"
+            }
+          ],
+          "footer_note": "Same cozy warmth at your desk or couch for 94% less energy.",
+          "narration": "Now compare that to an eighty watt heated throw blanket. Over the exact same sixty nights it uses just thirty eight kilowatt hours, costing seven to fourteen dollars total. That is over fifteen times cheaper because you heat your body instead of leaking air."
+        },
+        {
+          "id": "tips",
+          "type": "list_cards",
+          "eyebrow": "3 SMART FIXES",
+          "accent": "emerald",
+          "headline": "Cut Your Heating\nBill Tonight",
+          "items": [
+            {"badge": "80W", "title": "Use a Heated Throw First", "desc": "Instant warmth at your desk or sofa", "color": "emerald"},
+            {"badge": "ECO", "title": "Drop to 750W + Thermostat", "desc": "Avoid non-stop 1,500W high mode", "color": "amber"},
+            {"badge": "TEST", "title": "Measure Real Wattage", "desc": "Check exact draw against local rates", "color": "emerald"}
+          ],
+          "summary_label": "POTENTIAL WINTER SAVINGS",
+          "summary_value": "$120–$240 SAVED",
+          "narration": "Three smart fixes tonight: switch to an eighty watt heated throw at your desk, run heaters on low seven fifty watt eco mode with a thermostat, and always check your real local kilowatt hour rate."
+        },
+        {
+          "id": "cta",
+          "type": "calculator_cta",
+          "eyebrow": "FREE WATTRATIO TOOL",
+          "accent": "emerald",
+          "headline": "Calculate Your Exact\nHeater Cost",
+          "calc_inputs": [
+            {"label": "Appliance", "value": "Space Heater vs Throw"},
+            {"label": "Power Draw", "value": "1,500 W  →  80 W"},
+            {"label": "Schedule", "value": "8 hrs/day × 60 days"}
+          ],
+          "calc_result_label": "ESTIMATED SAVINGS",
+          "calc_result_value": "$185 / winter",
+          "cta_button": "FREE CALCULATOR IN PINNED COMMENT",
+          "cta_url_hint": "Link in Bio & Pinned Comment",
+          "narration": "Want to see what your exact space heater costs at your local rate? Tap the free WattRatio calculator in the pinned comment and check your numbers in ten seconds."
+        }
+      ]
+    },
+    {
+      "id": "en_02_power_station",
+      "lang": "en",
+      "category": "BLACKOUT MATH",
+      "title": "Why a 1,000Wh Power Station Won't Give You 1,000Wh (Blackout Math)",
+      "short_title": "The 1,000Wh Power Station Myth",
+      "hook_badge": "REAL RUNTIME MATH",
+      "accent": "amber",
+      "seo": {
+        "youtube_title": "Why a 1,000Wh Power Station Won't Give You 1,000Wh #Shorts",
+        "description_intro": "Planning for a blackout? A 1,000Wh portable power station will NOT run a 100W load for 10 hours. Here is the exact inverter loss, LiFePO4 reserve, and idle draw math—plus a USB-C DC trick that boosts runtime by 25%.",
+        "pinned_comment_cta": "Calculate real blackout runtime for your fridge, CPAP, or router on WattRatio:",
+        "tags": [
+          "portable power station runtime",
+          "1000Wh power station",
+          "inverter efficiency loss",
+          "blackout preparedness",
+          "LiFePO4 battery math",
+          "WattRatio",
+          "solar generator calculator",
+          "backup power"
+        ],
+        "hashtags": "#WattRatio #PowerStation #BlackoutPrep #SolarGenerator #BatteryMath"
+      },
+      "thumbnail": {
+        "eyebrow": "BLACKOUT MATH",
+        "hero_value": "6.5h",
+        "hero_label": "NOT 10 HOURS!",
+        "headline": "Where Did 35% of Your\n1,000Wh Battery Go?",
+        "accent": "amber"
+      },
+      "scenes": [
+        {
+          "id": "hook",
+          "type": "hook_alert",
+          "eyebrow": "BLACKOUT REALITY CHECK",
+          "accent": "amber",
+          "hero_number": 1000,
+          "hero_prefix": "",
+          "hero_suffix": "Wh?",
+          "hero_sublabel": "USABLE AC IS ONLY ~750Wh",
+          "headline": "Why 1,000Wh Doesn't\nLast 10 Hours",
+          "subtext": "Three hidden battery losses drain your backup fast.",
+          "narration": "If you buy a one thousand watt hour power station expecting ten hours on a one hundred watt fridge or CPAP, your battery will die hours early. Here is the real blackout math."
+        },
+        {
+          "id": "formula",
+          "type": "formula_breakdown",
+          "eyebrow": "THE 3 HIDDEN LOSSES",
+          "accent": "red",
+          "headline": "Where 35% of Your\nPower Vanishes",
+          "formula_pills": ["1,000Wh", "× 0.85", "− 10%", "− Idle"],
+          "result_label": "REAL EFFECTIVE AC CAPACITY",
+          "result_value": "~750 Wh",
+          "rows": [
+            {"label": "DC → AC Inverter Conversion", "value": "−15% heat loss", "color": "amber"},
+            {"label": "LiFePO4 BMS Safety Reserve", "value": "−10% locked", "color": "amber"},
+            {"label": "AC Inverter Idle Self-Draw", "value": "15–20W / hour", "color": "red"}
+          ],
+          "narration": "First, converting DC battery power to AC wall plugs loses about fifteen percent as heat. Second, LiFePO4 battery management locks ten percent to protect cells. Third, just turning the AC inverter on burns fifteen to twenty watts every single hour."
+        },
+        {
+          "id": "comparison",
+          "type": "comparison_bars",
+          "eyebrow": "100W LOAD RUNTIME",
+          "accent": "emerald",
+          "headline": "Spec Sheet vs.\nReal Blackout Test",
+          "delta_badge": "−35% RUNTIME",
+          "bars": [
+            {
+              "label": "Box Math (1,000 ÷ 100W)",
+              "sublabel": "Ignores inverter & reserve losses",
+              "value": 10.0,
+              "max_value": 10.5,
+              "display_value": "10.0 hrs",
+              "watts_tag": "THEORY",
+              "color": "amber"
+            },
+            {
+              "label": "Real AC Outlet Runtime",
+              "sublabel": "750Wh usable ÷ (100W + 18W idle)",
+              "value": 6.5,
+              "max_value": 10.5,
+              "display_value": "~6.5 hrs",
+              "watts_tag": "REALITY",
+              "color": "red"
+            },
+            {
+              "label": "USB-C / 12V DC Pro Mode",
+              "sublabel": "Skips AC inverter completely",
+              "value": 8.4,
+              "max_value": 10.5,
+              "display_value": "~8.4 hrs",
+              "watts_tag": "+25% DC",
+              "color": "emerald"
+            }
+          ],
+          "footer_note": "Always divide usable Wh by (Load Watts + Inverter Idle Watts).",
+          "narration": "So instead of ten hours on a one hundred watt load, you really get about six and a half hours from the AC outlet. That is a thirty five percent gap right when you need backup power most."
+        },
+        {
+          "id": "tips",
+          "type": "list_cards",
+          "eyebrow": "PRO BLACKOUT TRICKS",
+          "accent": "emerald",
+          "headline": "Stretch Runtime by\nUp to 25% Free",
+          "items": [
+            {"badge": "+25%", "title": "Use USB-C & 12V DC Ports", "desc": "Bypasses the power-hungry AC inverter", "color": "emerald"},
+            {"badge": "OFF", "title": "Switch Off AC Button When Idle", "desc": "Stops 15–20W silent hourly drain", "color": "amber"},
+            {"badge": "1.4×", "title": "Size Capacity With Buffer", "desc": "Multiply raw watt-hours by 1.4x", "color": "emerald"}
+          ],
+          "summary_label": "PRO DC ADVANTAGE",
+          "summary_value": "+2 EXTRA HOURS",
+          "narration": "Here is the pro fix: run laptops, routers, and DC CPAP adapters directly off USB-C or twelve volt DC ports to gain up to twenty five percent more runtime, turn off the AC switch when idle, and size batteries one point four times larger than your raw math."
+        },
+        {
+          "id": "cta",
+          "type": "calculator_cta",
+          "eyebrow": "WATTRATIO RUNTIME LAB",
+          "accent": "emerald",
+          "headline": "Test Your Backup\nBattery Runtime",
+          "calc_inputs": [
+            {"label": "Battery Size", "value": "1,000 Wh (LiFePO4)"},
+            {"label": "Load + Mode", "value": "100 W AC vs 100 W DC"},
+            {"label": "Inverter Loss", "value": "85% Eff + 18W Idle"}
+          ],
+          "calc_result_label": "REAL RUNTIME",
+          "calc_result_value": "6.5h AC  |  8.4h DC",
+          "cta_button": "FREE RUNTIME CALCULATOR IN COMMENTS",
+          "cta_url_hint": "Link in Bio & Pinned Comment",
+          "narration": "Want exact blackout hours for your fridge, Wi-Fi, or CPAP? Use our free WattRatio Power Station Runtime Calculator linked in the pinned comment."
+        }
+      ]
+    },
+    {
+      "id": "es_01_consumo_fantasma",
+      "lang": "es",
+      "category": "CONSUMO FANTASMA",
+      "title": "El mito del cargador conectado vs. los 3 verdaderos vampiros de tu recibo de luz",
+      "short_title": "El mito del cargador vs 3 vampiros",
+      "hook_badge": "MITO VS REALIDAD",
+      "accent": "red",
+      "seo": {
+        "youtube_title": "El mito del cargador vs. los 3 verdaderos vampiros de luz #Shorts",
+        "description_intro": "¿Desconectas el cargador del celular para ahorrar luz? Un cargador moderno solo consume 0.2W. En cambio, 3 equipos silenciosos en tu casa gastan 50W las 24 horas: 438 kWh al año. Aquí están los datos reales.",
+        "pinned_comment_cta": "Calcula cuánto te cuesta el consumo fantasma de tu casa gratis en WattRatio:",
+        "tags": [
+          "consumo fantasma",
+          "ahorrar luz en casa",
+          "recibo de luz CFE",
+          "vampiros energeticos",
+          "cargador conectado gasta luz",
+          "WattRatio",
+          "kWh calculadora",
+          "ahorro electrico"
+        ],
+        "hashtags": "#WattRatio #AhorroDeLuz #ConsumoFantasma #FinanzasPersonales #Energia"
+      },
+      "thumbnail": {
+        "eyebrow": "MITO VS REALIDAD",
+        "hero_value": "438",
+        "hero_label": "kWh AL AÑO SIN USARLOS",
+        "headline": "El cargador NO es el\nproblema: son estos 3",
+        "accent": "red"
+      },
+      "scenes": [
+        {
+          "id": "hook",
+          "type": "hook_alert",
+          "eyebrow": "MITO DEL RECIBO DE LUZ",
+          "accent": "amber",
+          "hero_number": 438,
+          "hero_prefix": "",
+          "hero_suffix": " kWh",
+          "hero_sublabel": "DESPERDICIADOS AL AÑO",
+          "headline": "El mito del cargador\nconectado",
+          "subtext": "Desconectas 0.2W... mientras 50W drenan 24/7.",
+          "narration": "Si desconectas el cargador del celular todos los días para bajar tu recibo de luz, te ahorras menos de dos kilowatt hora al año. Mientras tanto, tres verdaderos vampiros silenciosos queman cuatrocientos treinta y ocho kilowatt hora sin que los uses."
+        },
+        {
+          "id": "comparison",
+          "type": "comparison_bars",
+          "eyebrow": "COMPARATIVA REAL 24/7",
+          "accent": "emerald",
+          "headline": "Cargador Moderno vs.\nLos 3 Vampiros",
+          "delta_badge": "250× MÁS GASTO",
+          "bars": [
+            {
+              "label": "Cargador sin celular",
+              "sublabel": "0.2W × 24h × 365d = 1.7 kWh/año",
+              "value": 0.8,
+              "max_value": 55,
+              "display_value": "1.7 kWh/año",
+              "watts_tag": "0.2 W",
+              "color": "emerald"
+            },
+            {
+              "label": "3 Vampiros en Standby",
+              "sublabel": "50W × 24h × 365d = 438 kWh/año",
+              "value": 50,
+              "max_value": 55,
+              "display_value": "438 kWh/año",
+              "watts_tag": "50 W",
+              "color": "red"
+            }
+          ],
+          "footer_note": "Los 3 vampiros consumen 250 veces más que tu cargador.",
+          "narration": "Mira la diferencia real: un cargador moderno en vacío apenas jala cero punto dos watts, menos de dos kilowatt hora al año. En cambio, tres aparatos en modo espera suman cincuenta watts continuos, doscientas cincuenta veces más consumo."
+        },
+        {
+          "id": "vampires",
+          "type": "list_cards",
+          "eyebrow": "LOS 3 VAMPIROS REALES",
+          "accent": "red",
+          "headline": "Quién se come tus\n50W las 24 horas",
+          "items": [
+            {"badge": "18W", "title": "Decodificador TV / Cable", "desc": "Sigue caliente y activo incluso apagado", "color": "red"},
+            {"badge": "14W", "title": "Consola en Inicio Rápido", "desc": "Descargas en segundo plano todo el día", "color": "amber"},
+            {"badge": "18W", "title": "Audio, Barra y PC en Espera", "desc": "Fuentes y amplificadores siempre listos", "color": "red"}
+          ],
+          "summary_label": "TOTAL SILENCIOSO 24/7",
+          "summary_value": "50 W = 438 kWh/AÑO",
+          "narration": "Los culpables son: el decodificador de tele o cable con dieciocho watts, tu consola en modo inicio rápido con catorce watts, y el sistema de audio o computadora en suspensión con otros dieciocho watts. Cincuenta watts sin parar."
+        },
+        {
+          "id": "formula",
+          "type": "formula_breakdown",
+          "eyebrow": "LA SOLUCIÓN DE 10 SEGUNDOS",
+          "accent": "emerald",
+          "headline": "Cómo apagarlos sin\ndesconectar nada",
+          "formula_pills": ["50 W", "×", "24 h", "×", "365 d"],
+          "result_label": "AHORRO ANUAL DIRECTO",
+          "result_value": "438 kWh / año",
+          "rows": [
+            {"label": "Regleta con interruptor (TV + Audio)", "value": "Corta 36W al instante", "color": "emerald"},
+            {"label": "Consola en Modo Ahorro Real", "value": "Baja de 14W a 0.5W", "color": "emerald"},
+            {"label": "Protege tu tarifa eléctrica", "value": "Evita saltos de escalón", "color": "amber"}
+          ],
+          "narration": "No sufras desconectando cables uno por uno. Conecta tele, decodificador y audio a una regleta con interruptor, y cambia tu consola a modo ahorro total. Así recuperas hasta cuatrocientos treinta y ocho kilowatt hora cada año."
+        },
+        {
+          "id": "cta",
+          "type": "calculator_cta",
+          "eyebrow": "CALCULADORA WATTRATIO",
+          "accent": "emerald",
+          "headline": "Mide tus vampiros\nen tu moneda local",
+          "calc_inputs": [
+            {"label": "Equipos en espera", "value": "Cable + Consola + Audio"},
+            {"label": "Consumo continuo", "value": "50 W × 24 horas"},
+            {"label": "Energía anual", "value": "438 kWh / año"}
+          ],
+          "calc_result_label": "AHORRO ESTIMADO",
+          "calc_result_value": "Hasta 438 kWh/año",
+          "cta_button": "CALCULADORA GRATIS EN COMENTARIOS",
+          "cta_url_hint": "Enlace en Bio y Comentario Fijado",
+          "narration": "¿Quieres saber cuánto dinero exacto te quitan tus aparatos en espera según tu tarifa local? Entra gratis a la calculadora de WattRatio en el comentario fijado."
+        }
+      ]
+    },
+    {
+      "id": "es_02_aire_acondicionado",
+      "lang": "es",
+      "category": "AHORRO EN CLIMA",
+      "title": "Aire acondicionado en 18°C vs. 24°C: la diferencia real en tu recibo de luz",
+      "short_title": "Minisplit: 18°C vs 24°C",
+      "hook_badge": "EVITA TARIFA DAC",
+      "accent": "emerald",
+      "seo": {
+        "youtube_title": "Aire acondicionado en 18°C vs 24°C: diferencia real en tu recibo #Shorts",
+        "description_intro": "¿Pones tu minisplit en 18°C pensando que enfría más rápido? En un equipo de 12,000 BTU (1,100W), bajar de 24°C a 18°C sube el trabajo del compresor del 55% al 90%: 93 kWh extra cada mes y riesgo directo de tarifa DAC.",
+        "pinned_comment_cta": "Calcula cuánto cuesta tu minisplit a 18°C vs 24°C gratis en WattRatio:",
+        "tags": [
+          "aire acondicionado 18 vs 24 grados",
+          "minisplit consumo electrico",
+          "evitar tarifa DAC",
+          "ahorrar luz aire acondicionado",
+          "12000 BTU watts",
+          "WattRatio",
+          "recibo de luz",
+          "calculadora kWh"
+        ],
+        "hashtags": "#WattRatio #AireAcondicionado #Minisplit #AhorroDeLuz #TarifaDAC"
+      },
+      "thumbnail": {
+        "eyebrow": "MINISPLIT 12,000 BTU",
+        "hero_value": "-38%",
+        "hero_label": "EN TU RECIBO DE LUZ",
+        "headline": "18°C vs 24°C:\nLa diferencia real",
+        "accent": "emerald"
+      },
+      "scenes": [
+        {
+          "id": "hook",
+          "type": "hook_alert",
+          "eyebrow": "ERROR DE VERANO",
+          "accent": "red",
+          "hero_number": 38,
+          "hero_prefix": "+",
+          "hero_suffix": "%",
+          "hero_sublabel": "MÁS GASTO EN TU RECIBO",
+          "headline": "18°C NO enfría\nmás rápido",
+          "subtext": "Solo obliga al compresor a trabajar casi sin descanso.",
+          "narration": "Poner tu aire acondicionado en dieciocho grados no enfría tu cuarto más rápido, pero sí puede disparar el consumo hasta treinta y ocho por ciento más y empujarte directo a la tarifa más cara."
+        },
+        {
+          "id": "formula",
+          "type": "formula_breakdown",
+          "eyebrow": "MINISPLIT 12,000 BTU",
+          "accent": "amber",
+          "headline": "El secreto está en el\nciclo del compresor",
+          "formula_pills": ["1,100 W", "×", "8 h/día", "×", "30 días"],
+          "result_label": "POTENCIA BASE DEL EQUIPO",
+          "result_value": "1,100 Watts",
+          "rows": [
+            {"label": "A 18°C → Compresor al 90% ciclo", "value": "238 kWh / mes", "color": "red"},
+            {"label": "A 24°C → Compresor al 55% ciclo", "value": "145 kWh / mes", "color": "emerald"},
+            {"label": "Diferencia mensual por equipo", "value": "−93 kWh / mes", "color": "amber"}
+          ],
+          "narration": "Hagamos las cuentas con un minisplit típico de doce mil BTU y mil cien watts usado ocho horas diarias. A dieciocho grados el compresor trabaja noventa por ciento del tiempo y gasta doscientos treinta y ocho kilowatt hora al mes. A veinticuatro grados baja al cincuenta y cinco por ciento: solo ciento cuarenta y cinco kilowatt hora."
+        },
+        {
+          "id": "comparison",
+          "type": "comparison_bars",
+          "eyebrow": "CONSUMO MENSUAL REAL",
+          "accent": "emerald",
+          "headline": "18°C vs. 24°C en\n30 Noches de Calor",
+          "delta_badge": "−38% AHORRO",
+          "bars": [
+            {
+              "label": "Minisplit a 18°C (90% ciclo)",
+              "sublabel": "Compresor al límite → Riesgo tarifa DAC",
+              "value": 238,
+              "max_value": 260,
+              "display_value": "238 kWh/mes",
+              "watts_tag": "18°C",
+              "color": "red"
+            },
+            {
+              "label": "Minisplit a 24°C (55% ciclo)",
+              "sublabel": "Ahorra 93 kWh cada mes (186 por bimestre)",
+              "value": 145,
+              "max_value": 260,
+              "display_value": "145 kWh/mes",
+              "watts_tag": "24°C",
+              "color": "emerald"
+            }
+          ],
+          "footer_note": "Cada grado que subes ahorra entre 6% y 8% de energía.",
+          "narration": "Son noventa y tres kilowatt hora menos al mes, casi ciento noventa por bimestre. Un treinta y ocho por ciento de ahorro real que muchas veces es la línea exacta entre mantener tu subsidio o caer en tarifa DAC."
+        },
+        {
+          "id": "tips",
+          "type": "list_cards",
+          "eyebrow": "FÓRMULA DE CONFORT",
+          "accent": "emerald",
+          "headline": "Mantente fresco sin\nromper tu presupuesto",
+          "items": [
+            {"badge": "24°C", "title": "24°C + Ventilador de 40W", "desc": "Sensación térmica de 21°C gastando mínimo", "color": "emerald"},
+            {"badge": "−10%", "title": "Lava Filtros Cada 30 Días", "desc": "Polvo tapado sube el esfuerzo del motor", "color": "amber"},
+            {"badge": "DAC", "title": "Vigila tu Límite Bimestral", "desc": "Evita perder el subsidio eléctrico", "color": "emerald"}
+          ],
+          "summary_label": "AHORRO POR BIMESTRE",
+          "summary_value": "−186 kWh MENOS",
+          "narration": "El truco ganador: fija el clima en veinticuatro grados junto con un ventilador de cuarenta watts para sentirlo como veintiuno, limpia los filtros cada mes y vigila tu límite bimestral antes de cruzar a tarifa alta."
+        },
+        {
+          "id": "cta",
+          "type": "calculator_cta",
+          "eyebrow": "CALCULADORA WATTRATIO",
+          "accent": "emerald",
+          "headline": "Calcula tu minisplit\nantes del recibo",
+          "calc_inputs": [
+            {"label": "Equipo", "value": "Minisplit 12,000 BTU (1,100W)"},
+            {"label": "Comparativa", "value": "18°C (90%) vs 24°C (55%)"},
+            {"label": "Uso mensual", "value": "8 hrs/día × 30 días"}
+          ],
+          "calc_result_label": "AHORRO MENSUAL",
+          "calc_result_value": "−93 kWh (−38%)",
+          "cta_button": "CALCULADORA GRATIS EN COMENTARIOS",
+          "cta_url_hint": "Enlace en Bio y Comentario Fijado",
+          "narration": "Prueba cuánto te ahorra subir a veinticuatro grados con tu tarifa exacta usando la calculadora gratuita de WattRatio en el comentario fijado."
+        }
+      ]
+    }
+  ]
+}

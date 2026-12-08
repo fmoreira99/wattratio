@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "name": "WattRatio",
+    "tagline_en": "Real Wattage. Real Bill Math.",
+    "tagline_es": "Watts Reales. Cuentas Claras.",
+    "cta_urls": {
+      "en": "https://fmoreira99.github.io/wattratio/en/",
+      "es": "https://fmoreira99.github.io/wattratio/es/"
+    },
+    "cta_display": {
+      "en": "wattratio.com/en",
+      "es": "wattratio.com/es"
+    }
+  },
+  "palette": {
+    "bg_deep": "#090F1E",
+    "bg_dark": "#0F172A",
+    "card_surface": "#1E293B",
+    "card_surface_alt": "#162033",
+    "card_border": "#334155",
+    "emerald": "#10B981",
+    "emerald_bright": "#34D399",
+    "amber": "#F59E0B",
+    "red": "#EF4444",
+    "white": "#F8FAFC",
+    "muted": "#94A3B8"
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 19,
+    "preset": "medium",
+    "pixel_format": "yuv420p",
+    "transition_sec": 0.25,
+    "scene_gap_sec": 0.22
+  },
+  "voices": {
+    "en": {
+      "primary": "en-US-AndrewNeural",
+      "fallback": "en-US-GuyNeural",
+      "rate": "+4%",
+      "pitch": "+0Hz"
+    },
+    "es": {
+      "primary": "es-MX-JorgeNeural",
+      "fallback": "es-ES-AlvaroNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    }
+  },
+  "audio": {
+    "voice_target_lufs": -15.0,
+    "bed_volume_db": -22.0,
+    "whoosh_volume_db": -16.0,
+    "sample_rate": 48000,
+    "bitrate": "192k"
+  },
+  "captions": {
+    "font_name": "Segoe UI",
+    "font_size": 72,
+    "max_words_per_chunk": 3,
+    "max_chars_per_chunk": 22,
+    "margin_v": 495,
+    "margin_l": 86,
+    "margin_r": 114
+  },
+  "disclosures": {
+    "en": "Disclosure: As an Amazon Associate I earn from qualifying purchases. Some links in our free calculator and pinned comment may be affiliate links at no extra cost to you.",
+    "es": "Aviso de afiliados: Como Asociado de Amazon, gano con las compras que califican. Algunos enlaces en nuestra calculadora gratuita y en el comentario fijado pueden ser enlaces de afiliado sin costo adicional para ti."
+  },
+  "publisher": {
+    "default_provider": "difusion_api",
+    "difusion_api": {
+      "timeout_sec": 120,
+      "payload_mapping": {
+        "title_field": "title",
+        "description_field": "description",
+        "tags_field": "tags",
+        "pinned_comment_field": "pinned_comment",
+        "platforms_field": "platforms",
+        "youtube_channel_field": "youtube_channel_id",
+        "facebook_page_field": "facebook_page_id",
+        "video_file_field": "video",
+        "thumbnail_file_field": "thumbnail"
+      }
+    }
+  }
+}

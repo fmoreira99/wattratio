@@ -8,6 +8,10 @@
       "short_title": "The $260 Space Heater Mistake",
       "hook_badge": "WINTER COST TRAP",
       "accent": "red",
+      "hero_image": "assets/images/scene_space_heater.jpg",
+      "cta_image": "assets/images/hero_smart_home.jpg",
+      "cta_url": "https://fmoreira99.github.io/wattratio/en/appliance-electricity-cost-calculator/",
+      "cta_slug": "wattratio / appliance-cost-calculator",
       "seo": {
         "youtube_title": "The $260 Space Heater Mistake (Do This Math First) #Shorts",
         "description_intro": "A $30 portable space heater pulls 1,500 watts continuously—just like running 18 heated blankets at once. Here is the exact kWh math for US, UK, and Canada before winter hits your electric bill.",
@@ -133,6 +137,10 @@
       "short_title": "The 1,000Wh Power Station Myth",
       "hook_badge": "REAL RUNTIME MATH",
       "accent": "amber",
+      "hero_image": "assets/images/scene_blackout_station.jpg",
+      "cta_image": "assets/images/hero_smart_home.jpg",
+      "cta_url": "https://fmoreira99.github.io/wattratio/en/portable-power-station-runtime-calculator/",
+      "cta_slug": "wattratio / power-station-runtime-calculator",
       "seo": {
         "youtube_title": "Why a 1,000Wh Power Station Won't Give You 1,000Wh #Shorts",
         "description_intro": "Planning for a blackout? A 1,000Wh portable power station will NOT run a 100W load for 10 hours. Here is the exact inverter loss, LiFePO4 reserve, and idle draw math—plus a USB-C DC trick that boosts runtime by 25%.",
@@ -267,6 +275,10 @@
       "short_title": "El mito del cargador vs 3 vampiros",
       "hook_badge": "MITO VS REALIDAD",
       "accent": "red",
+      "hero_image": "assets/images/scene_vampire_standby.jpg",
+      "cta_image": "assets/images/hero_smart_home.jpg",
+      "cta_url": "https://fmoreira99.github.io/wattratio/es/calculadora-consumo-fantasma-electricidad/",
+      "cta_slug": "wattratio / calculadora-consumo-fantasma",
       "seo": {
         "youtube_title": "El mito del cargador vs. los 3 verdaderos vampiros de luz #Shorts",
         "description_intro": "¿Desconectas el cargador del celular para ahorrar luz? Un cargador moderno solo consume 0.2W. En cambio, 3 equipos silenciosos en tu casa gastan 50W las 24 horas: 438 kWh al año. Aquí están los datos reales.",
@@ -392,6 +404,10 @@
       "short_title": "Minisplit: 18°C vs 24°C",
       "hook_badge": "EVITA TARIFA DAC",
       "accent": "emerald",
+      "hero_image": "assets/images/scene_ac_thermostat.jpg",
+      "cta_image": "assets/images/hero_smart_home.jpg",
+      "cta_url": "https://fmoreira99.github.io/wattratio/es/calculadora-consumo-aire-acondicionado/",
+      "cta_slug": "wattratio / calculadora-aire-acondicionado",
       "seo": {
         "youtube_title": "Aire acondicionado en 18°C vs 24°C: diferencia real en tu recibo #Shorts",
         "description_intro": "¿Pones tu minisplit en 18°C pensando que enfría más rápido? En un equipo de 12,000 BTU (1,100W), bajar de 24°C a 18°C sube el trabajo del compresor del 55% al 90%: 93 kWh extra cada mes y riesgo directo de tarifa DAC.",

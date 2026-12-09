@@ -1,10 +1,9 @@
-"""WattRatio Video Studio — End-to-End Automated Production CLI.
+"""WattRatio Video Studio — End-to-End Automated Production & Native ApiDifusion v1 CLI.
 
 Examples:
-    python run_pipeline.py --all --extract-previews
-    python run_pipeline.py --episodes en_01_space_heater es_01_consumo_fantasma
-    python run_pipeline.py --all --publish --dry-run
-    python run_pipeline.py --lang es --publish --provider difusion_api
+    python run_pipeline.py --all --force --build-carousels --extract-previews --publish --dry-run
+    python run_pipeline.py --lang en --publish --publish-carousels
+    python run_pipeline.py --episodes en_01_space_heater --force --build-carousels
 """
 
 from __future__ import annotations
@@ -22,6 +21,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from src.audio_mixer import mix_episode_audio
+from src.carousel_generator import WattRatioCarouselGenerator
 from src.publisher import (
     DifusionAPIPublisher,
     MetaGraphAPIPublisher,
@@ -79,7 +79,7 @@ def verify_mp4_ffprobe(mp4_path: Path) -> dict[str, Any]:
         "pix_fmt": pix_fmt,
         "video_codec": v_codec,
         "audio_codec": a_codec,
-        "duration_sec": round(duration, 2),
+        "duration_sec": round(duration_sec := duration, 2),
         "size_mb": round(size_bytes / (1024 * 1024), 2),
     }
 
@@ -90,10 +90,15 @@ def extract_preview_frames(
     out_dir: Path,
     episode_id: str,
 ) -> list[Path]:
-    """Extract 2 crisp PNG preview frames (hook + comparison/chart) from the rendered MP4."""
+    """Extract 3 crisp PNG preview frames (hook AI hero, comparison chart, CTA smart home) from MP4."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    # Pick midpoint of scene 0 (hook) and scene 2 (comparison chart)
-    pick_indices = [0, min(2, len(scene_timings) - 1)]
+    last_idx = max(0, len(scene_timings) - 1)
+    mid_idx = min(2, last_idx)
+    pick_indices: list[int] = []
+    for idx in (0, mid_idx, last_idx):
+        if idx not in pick_indices:
+            pick_indices.append(idx)
+
     extracted: list[Path] = []
     for slot, s_idx in enumerate(pick_indices, start=1):
         st = scene_timings[s_idx]
@@ -126,6 +131,7 @@ def build_episode(
     ep_dir.mkdir(parents=True, exist_ok=True)
     final_mp4 = ep_dir / "final.mp4"
     thumb_png = ep_dir / "thumbnail.png"
+    thumb_jpg = ep_dir / "thumbnail.jpg"
     audio_m4a = ep_dir / "audio_mix.m4a"
     words_json = ep_dir / "words.json"
 
@@ -134,12 +140,20 @@ def build_episode(
 
     if final_mp4.exists() and final_mp4.stat().st_size > 50_000 and words_json.exists() and not force:
         print(f"  -> Cached build found at {final_mp4}. Use --force to re-render.", flush=True)
+        if not thumb_jpg.exists():
+            renderer.render_thumbnail(episode, thumb_png, thumb_jpg)
         tts_info = json.loads(words_json.read_text(encoding="utf-8"))
         probe = verify_mp4_ffprobe(final_mp4)
         meta = export_metadata(
-            episode, ep_dir, config, probe["duration_sec"], final_mp4, thumb_png
+            episode, ep_dir, config, probe["duration_sec"], final_mp4, thumb_jpg
         )
-        return {"episode_id": ep_id, "probe": probe, "metadata": meta, "previews": []}
+        previews: list[str] = []
+        if extract_previews:
+            prev_paths = extract_preview_frames(
+                final_mp4, tts_info["scene_timings"], output_root / "previews", ep_id
+            )
+            previews = [str(p) for p in prev_paths]
+        return {"episode_id": ep_id, "probe": probe, "metadata": meta, "previews": previews}
 
     # 1. TTS + Word Timestamps + ASS/SRT Captions
     print("  [1/5] Generating neural voiceover (edge-tts) & karaoke captions...")
@@ -160,12 +174,12 @@ def build_episode(
         config=config,
     )
 
-    # 3. Cover Thumbnail PNG (1080x1920)
-    print("  [3/5] Rendering 1080x1920 cover thumbnail...")
-    renderer.render_thumbnail(episode, thumb_png)
+    # 3. Cover Thumbnails (1080x1920 -> thumbnail.jpg < 1.5MB + thumbnail.png)
+    print("  [3/5] Rendering 1080x1920 cover thumbnails (thumbnail.jpg < 1.5MB & thumbnail.png)...")
+    renderer.render_thumbnail(episode, thumb_png, thumb_jpg)
 
-    # 4. Animated Motion-Graphics Video + ASS Burn-in + Audio Mux
-    print("  [4/5] Rendering 1080x1920 @ 30fps animated scenes + burning ASS captions...")
+    # 4. Animated Motion-Graphics Video + Custom AI Hero Art + ASS Burn-in + Audio Mux
+    print("  [4/5] Rendering 1080x1920 @ 30fps animated editorial scenes + burning ASS captions...")
     renderer.render_episode_video(
         episode=episode,
         scene_timings=tts_info["scene_timings"],
@@ -187,17 +201,17 @@ def build_episode(
         config=config,
         duration_sec=probe["duration_sec"],
         video_path=final_mp4,
-        thumbnail_path=thumb_png,
+        thumbnail_path=thumb_jpg,
     )
     ledger.record_generated(
         episode_id=ep_id,
         lang=episode["lang"],
         video_path=final_mp4,
-        thumbnail_path=thumb_png,
+        thumbnail_path=thumb_jpg,
         duration_sec=probe["duration_sec"],
     )
 
-    previews: list[str] = []
+    previews = []
     if extract_previews:
         prev_paths = extract_preview_frames(
             final_mp4, tts_info["scene_timings"], output_root / "previews", ep_id
@@ -205,37 +219,67 @@ def build_episode(
         previews = [str(p) for p in prev_paths]
 
     elapsed = time.perf_counter() - t0
+    thumb_kb = round(thumb_jpg.stat().st_size / 1024, 1)
     print(
         f"  [OK] {ep_id} -> {probe['width']}x{probe['height']} {probe['video_codec']}/{probe['audio_codec']} "
-        f"| {probe['duration_sec']}s | {probe['size_mb']} MB | Built in {elapsed:.1f}s"
+        f"| {probe['duration_sec']}s | {probe['size_mb']} MB | thumb.jpg: {thumb_kb} KB | Built in {elapsed:.1f}s"
     )
     return {"episode_id": ep_id, "probe": probe, "metadata": meta, "previews": previews}
 
 
-def run_publish(
+def run_publish_videos(
     results: list[dict[str, Any]],
     config: dict[str, Any],
     ledger: PublishLedger,
     provider: str,
     dry_run: bool,
+    difusion_pub: DifusionAPIPublisher | None = None,
 ) -> list[dict[str, Any]]:
     pub_outputs: list[dict[str, Any]] = []
+    shared_difusion = difusion_pub or DifusionAPIPublisher(config)
+    yt_pub = YouTubeDataAPIPublisher()
+    meta_pub = MetaGraphAPIPublisher()
+
     for res in results:
         meta = res["metadata"]
         if provider == "difusion_api":
-            pub = DifusionAPIPublisher(config)
-            out = pub.publish(meta, ledger, dry_run=dry_run)
+            out = shared_difusion.publish(meta, ledger, dry_run=dry_run)
         elif provider == "youtube":
-            pub = YouTubeDataAPIPublisher()
-            out = pub.publish(meta, ledger, dry_run=dry_run)
+            out = yt_pub.publish(meta, ledger, dry_run=dry_run)
         elif provider == "meta":
-            pub = MetaGraphAPIPublisher()
-            out = pub.publish(meta, ledger, dry_run=dry_run)
+            out = meta_pub.publish(meta, ledger, dry_run=dry_run)
         else:
             raise ValueError(f"Unknown publisher provider: {provider}")
+
         pub_outputs.append(out)
-        print(f"  [Publish:{provider}] {meta['episode_id']} -> {out['status']}")
+        targets = out.get("targets", [])
+        if targets:
+            for t in targets:
+                sim_tag = f" (simulado={t.get('simulado')})" if "simulado" in t else ""
+                print(
+                    f"  [Video:{provider}] {meta['episode_id']} -> {t['status']}{sim_tag} "
+                    f"| destino={t.get('destino')} | publicarEn={t.get('publicarEn', '-')}"
+                )
+        else:
+            print(f"  [Video:{provider}] {meta['episode_id']} -> {out['status']}")
     return pub_outputs
+
+
+def run_publish_carousels(
+    carousel_metas: list[dict[str, Any]],
+    ledger: PublishLedger,
+    difusion_pub: DifusionAPIPublisher,
+    dry_run: bool,
+) -> list[dict[str, Any]]:
+    outputs: list[dict[str, Any]] = []
+    for c_meta in carousel_metas:
+        out = difusion_pub.publish_carousel(c_meta, ledger, dry_run=dry_run)
+        outputs.append(out)
+        print(
+            f"  [Carousel:difusion_api] {c_meta['episode_id']} -> {out['status']} "
+            f"| destino={out.get('destino', '-')} | publicarEn={out.get('publicarEn', '-')}"
+        )
+    return outputs
 
 
 def main() -> int:
@@ -245,14 +289,28 @@ def main() -> int:
     parser.add_argument("--lang", choices=["en", "es"], help="Filter episodes by language")
     parser.add_argument("--force", action="store_true", help="Re-render even if cached MP4 exists")
     parser.add_argument("--extract-previews", action="store_true", help="Extract preview PNG frames")
-    parser.add_argument("--publish", action="store_true", help="Publish built episodes")
+    parser.add_argument(
+        "--build-carousels",
+        action="store_true",
+        help="Build 4-slide 1080x1350 (4:5) Facebook carousels + carousel_meta.json",
+    )
+    parser.add_argument("--publish", action="store_true", help="Publish built episode videos")
+    parser.add_argument(
+        "--publish-carousels",
+        action="store_true",
+        help="Publish built 4:5 Facebook carousels via ApiDifusion POST /v1/posts",
+    )
     parser.add_argument(
         "--provider",
         choices=["difusion_api", "youtube", "meta"],
         default="difusion_api",
         help="Publishing adapter to use with --publish",
     )
-    parser.add_argument("--dry-run", action="store_true", help="Preview publish payloads without uploading")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Run live simular=true verification on /v1/publicaciones and safe local preview on /v1/posts",
+    )
     args = parser.parse_args()
 
     load_dotenv(BASE_DIR / ".env")
@@ -294,9 +352,45 @@ def main() -> int:
         )
         results.append(res)
 
+    carousel_metas: list[dict[str, Any]] = []
+    if args.build_carousels or args.publish_carousels:
+        print("\n[WattRatio Studio] === Generating 4:5 Facebook Editorial Carousels (1080x1350) ===")
+        c_gen = WattRatioCarouselGenerator(config)
+        for ep in selected:
+            ep_dir = output_root / ep["id"]
+            c_meta_path = ep_dir / "carousel" / "carousel_meta.json"
+            if args.build_carousels or args.force or not c_meta_path.exists():
+                c_meta = c_gen.build_episode_carousel(ep, ep_dir)
+                print(
+                    f"  [Carousel] {ep['id']} -> 4x 1080x1350 slides built in {ep_dir / 'carousel'}"
+                )
+            else:
+                c_meta = json.loads(c_meta_path.read_text(encoding="utf-8"))
+                print(f"  [Carousel] {ep['id']} -> Using cached carousel at {c_meta_path}")
+            carousel_metas.append(c_meta)
+
+    # Single shared DifusionAPIPublisher instance preserves slot spacing across videos + carousels
+    difusion_pub = DifusionAPIPublisher(config)
+    publish_summary: dict[str, Any] = {"dry_run": args.dry_run, "videos": [], "carousels": []}
+
     if args.publish:
-        print(f"\n[WattRatio Studio] Publishing via {args.provider} (dry_run={args.dry_run})...")
-        run_publish(results, config, ledger, args.provider, args.dry_run)
+        print(f"\n[WattRatio Studio] Publishing videos via {args.provider} (dry_run={args.dry_run})...")
+        publish_summary["videos"] = run_publish_videos(
+            results, config, ledger, args.provider, args.dry_run, difusion_pub=difusion_pub
+        )
+
+    if args.publish_carousels:
+        print(f"\n[WattRatio Studio] Publishing carousels via difusion_api (dry_run={args.dry_run})...")
+        publish_summary["carousels"] = run_publish_carousels(
+            carousel_metas, ledger, difusion_pub=difusion_pub, dry_run=args.dry_run
+        )
+
+    if args.publish or args.publish_carousels:
+        pub_report_path = output_root / "last_publish_report.json"
+        pub_report_path.write_text(
+            json.dumps(publish_summary, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
 
     # Save build summary report
     report_path = output_root / "last_build_report.json"
